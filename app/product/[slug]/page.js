@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { products as defaultProducts } from "@/lib/products";
 import { getMenuProducts, getMenuProductBySlug } from "@/lib/db/products.server";
 import { getSettings } from "@/lib/db/settings.server";
-import { certifications, fssaiLicence, productDetails } from "@/lib/content";
+import { certifications, fssaiLicence, productDetails, productPhotos } from "@/lib/content";
 import ProductHero from "@/components/product/ProductHero";
 import BoxContents from "@/components/product/BoxContents";
 import ProductTabs from "@/components/product/ProductTabs";
@@ -13,7 +13,8 @@ import PromiseBand from "@/components/product/PromiseBand";
 import Branch from "@/components/Branch";
 import FaqFounder from "@/components/brand/FaqFounder";
 import ReviewsCarousel from "@/components/brand/ReviewsCarousel";
-import { JsonLd, productJsonLd, breadcrumbJsonLd } from "@/lib/seo";
+import { JsonLd, productJsonLd, breadcrumbJsonLd, faqJsonLd } from "@/lib/seo";
+import { faqs } from "@/lib/faqs";
 
 // Pre-render the default menu's slugs at build time; any DB-only product
 // (created later from the admin dashboard) still renders fine on first request.
@@ -73,7 +74,8 @@ export default async function ProductPage({ params }) {
 
   return (
     <div className="overflow-x-clip">
-      <JsonLd data={productJsonLd(product, settings)} />
+      <JsonLd data={productJsonLd(product, settings, productPhotos[product.slug])} />
+      <JsonLd data={faqJsonLd(faqs)} />
       <JsonLd data={breadcrumbJsonLd([["Home", "/"], ["Menu", "/menu"], [product.name, `/product/${product.slug}`]])} />
       <ProductHero product={product} shop={shop} />
       <BoxContents product={product} />

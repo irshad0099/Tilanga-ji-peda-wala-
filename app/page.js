@@ -7,7 +7,9 @@ import JourneyTimeline from "@/components/brand/JourneyTimeline";
 import FaqFounder from "@/components/brand/FaqFounder";
 import ReviewsCarousel from "@/components/brand/ReviewsCarousel";
 import VisitBar from "@/components/brand/VisitBar";
-import { JsonLd, shopJsonLd, productJsonLd } from "@/lib/seo";
+import { JsonLd, shopJsonLd, productJsonLd, websiteJsonLd, faqJsonLd } from "@/lib/seo";
+import { faqs } from "@/lib/faqs";
+import { productPhotos } from "@/lib/content";
 
 const STORY =
   "Tilanga Ji started this shop as a small tea stall on the Ara–Patna highway in 1975. The peda became so popular that the shop grew around it, purely on word of mouth from one traveller to the next — and the recipe hasn't changed since.";
@@ -20,8 +22,10 @@ export default async function HomePage() {
 
   return (
     <div className="overflow-x-clip">
+      <JsonLd data={websiteJsonLd()} />
       <JsonLd data={shopJsonLd(settings)} />
-      {heroItem && <JsonLd data={productJsonLd(heroItem, settings)} />}
+      {heroItem && <JsonLd data={productJsonLd(heroItem, settings, productPhotos[heroItem.slug])} />}
+      <JsonLd data={faqJsonLd(faqs)} />
       {/* Hero: the peda we deliver, ready to buy straight from the home page. */}
       {heroItem && <ProductHero product={heroItem} shop={shop} onHome />}
       {heroItem && <BoxContents product={heroItem} />}

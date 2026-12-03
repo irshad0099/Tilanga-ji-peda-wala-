@@ -48,6 +48,9 @@ export const metadata = {
     type: "website",
   },
   twitter: { card: "summary_large_image" },
+  // Google Search Console: paste the HTML-tag token into GOOGLE_SITE_VERIFICATION
+  // (Vercel env) — or verify by DNS TXT instead and leave it unset.
+  ...(process.env.GOOGLE_SITE_VERIFICATION ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } } : {}),
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",

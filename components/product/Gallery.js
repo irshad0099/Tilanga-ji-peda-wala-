@@ -70,7 +70,7 @@ export default function Gallery({ images, name, savePct }) {
                 <Image
                   key={src}
                   src={src}
-                  alt={i === active ? name : ""}
+                  alt={i === active ? `${name} — Tilangaji peda, Sakaddi (photo ${i + 1})` : ""}
                   aria-hidden={i !== active || undefined}
                   width={1000}
                   height={1250}

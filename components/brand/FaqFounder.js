@@ -12,7 +12,7 @@ export default function FaqFounder() {
       <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[1.15fr_1fr]">
         <div>
           <Reveal>
-            <h2 className="font-display text-4xl font-black text-leaf-dark sm:text-5xl">FAQ&apos;s</h2>
+            <h2 className="font-display text-4xl font-black text-leaf-dark sm:text-5xl">Peda ke baare mein sawaal</h2>
           </Reveal>
           <Reveal delay={100} className="mt-8">
             <FAQAccordion />

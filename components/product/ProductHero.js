@@ -26,16 +26,19 @@ export default function ProductHero({ product, shop, onHome = false }) {
       </div>
 
       <div className="bg-cream px-4 pb-14 pt-6 sm:px-8 lg:px-7 lg:pt-5 xl:pr-10">
-        {onHome ? (
-          <p className="mb-2 text-xs font-extrabold uppercase tracking-[0.16em] text-mustard">Sakaddi ka mashahur · Since 1975</p>
-        ) : (
+        {onHome ? null : (
           <nav aria-label="Breadcrumb" className="mb-2 text-xs font-semibold text-ink/70">
             <Link href="/menu" className="hover:text-leaf">Menu</Link>
             <span className="mx-1.5">/</span>
             <span>{product.name}</span>
           </nav>
         )}
+        {/* On the home page the eyebrow line is part of the H1, so Google reads
+            "Sakaddi ka mashahur … Classic Khoya Peda" as the page title. */}
         <h1 className="font-display text-[28px] font-bold leading-tight text-leaf-dark sm:text-[32px]">
+          {onHome && (
+            <span className="mb-2 block font-body text-xs font-extrabold uppercase tracking-[0.16em] text-mustard">Sakaddi ka mashahur · Since 1975</span>
+          )}
           {product.name}
           {product.weight && <span className="font-semibold"> – {product.weight}</span>}
         </h1>
