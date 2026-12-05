@@ -9,6 +9,7 @@ import { expectedDelivery } from "@/lib/eta";
 import { formatRupees } from "@/lib/format";
 import ProductCard from "@/components/ProductCard";
 import LogoutButton from "@/components/account/LogoutButton";
+import EmailForm from "@/components/account/EmailForm";
 
 export const metadata = {
   title: "Mere Orders",
@@ -133,6 +134,8 @@ export default async function AccountPage() {
         </div>
         <LogoutButton className="rounded-lg border-2 border-leaf/30 px-4 py-2 text-sm font-semibold text-leaf hover:border-leaf" />
       </div>
+
+      {!customer.email && <EmailForm />}
 
       <dl className="mt-8 grid grid-cols-3 gap-3 text-center">
         {[

@@ -41,7 +41,7 @@ export default function LoginForm({ next, initialMode = "login", whatsappNumber,
     const e = {};
     if (signup && !f.name.trim()) e.name = "Apna poora naam daaliye.";
     if (!/^[6-9]\d{9}$/.test(f.phone)) e.phone = "10 ank ka sahi mobile number daaliye.";
-    if (signup && f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) e.email = "Email sahi nahi lag raha.";
+    if (signup && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) e.email = "Sahi email daaliye — password bhoolne par isi par link aayega.";
     if (signup && f.address.trim().length < 10) e.address = "Poora pata daaliye — makaan, gali, mohalla, shahar.";
     if (signup && !/^[1-9]\d{5}$/.test(f.pincode)) e.pincode = "6 ank ka sahi pincode daaliye.";
     if (f.password.length < 6) e.password = "Password kam se kam 6 akshar ka rakhiye.";
@@ -70,10 +70,6 @@ export default function LoginForm({ next, initialMode = "login", whatsappNumber,
     if (data.field) setErrors({ [data.field]: data.error });
     else setFormError(data.error || "Kuch gadbad hui. Dobara kariye.");
   }
-
-  const forgot = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
-    `Namaste, main Tilangaji website ka password bhool gaya hoon. Mera mobile number: ${f.phone || "__________"}`
-  )}`;
 
   return (
     <div className={embedded ? "" : "mx-auto max-w-lg px-4 py-12 sm:px-6"}>
@@ -127,7 +123,7 @@ export default function LoginForm({ next, initialMode = "login", whatsappNumber,
           </Field>
           {signup && (
             <>
-              <Field label="Email" optional error={errors.email}>
+              <Field label="Email (password bhoolne par kaam aayega)" error={errors.email}>
                 <input type="email" value={f.email} onChange={(e) => set("email", e.target.value.trim())} autoComplete="email" className={inputCls(errors.email)} />
               </Field>
               <Field label="Delivery ka pata" error={errors.address}>
@@ -187,7 +183,7 @@ export default function LoginForm({ next, initialMode = "login", whatsappNumber,
               Naye hain?{" "}
               <button type="button" onClick={() => setMode("signup")} className="font-bold text-leaf underline underline-offset-4">Account banaiye</button>
               <span className="mx-2 text-ink/30">·</span>
-              <a href={forgot} target="_blank" rel="noreferrer" className="font-semibold text-leaf underline underline-offset-4">Password bhool gaye?</a>
+              <Link href="/forgot-password" className="font-semibold text-leaf underline underline-offset-4">Password bhool gaye?</Link>
             </>
           )}
         </p>
