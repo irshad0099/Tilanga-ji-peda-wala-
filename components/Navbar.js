@@ -29,7 +29,7 @@ function Icon({ name, size = 22 }) {
   return null;
 }
 
-export default function Navbar() {
+export default function Navbar({ loggedIn = false }) {
   const [drawer, setDrawer] = useState(false);
   const [dropdown, setDropdown] = useState(false);
   const [q, setQ] = useState("");
@@ -67,6 +67,18 @@ export default function Navbar() {
     >
       <Icon name="bag" />
       <span key={totalItems} className="animate-[fadeIn_.3s_ease] text-[16px] font-extrabold">{totalItems}</span>
+    </Link>
+  );
+
+  // "Login / Sign up" for guests, "Mera account" once signed in.
+  const account = (
+    <Link
+      href={loggedIn ? "/account" : "/login"}
+      className="flex h-12 items-center gap-1.5 rounded-2xl border-2 border-leaf/25 px-3 text-sm font-extrabold text-leaf-dark transition hover:border-leaf hover:bg-cream"
+    >
+      <Icon name="user" size={20} />
+      <span className="hidden sm:inline">{loggedIn ? "Mera account" : "Login / Sign up"}</span>
+      <span className="sm:hidden">{loggedIn ? "Account" : "Login"}</span>
     </Link>
   );
 
@@ -110,9 +122,6 @@ export default function Navbar() {
           <Link href="/" aria-label="Home" className={`text-leaf-dark transition hover:text-leaf ${pathname === "/" ? "" : "opacity-80"}`}>
             <Icon name="home" />
           </Link>
-          <Link href="/account" aria-label="Mera account / Mere orders" className="text-leaf-dark opacity-80 transition hover:text-leaf hover:opacity-100">
-            <Icon name="user" />
-          </Link>
           {pageLinks.map((l) => (
             <Link key={l.href} href={l.href} className="text-[15px] font-bold text-leaf-dark transition hover:text-leaf">
               {l.label}
@@ -135,6 +144,7 @@ export default function Navbar() {
               <Icon name="search" size={20} />
             </button>
           </form>
+          {account}
           {cart}
         </div>
       </div>
@@ -147,7 +157,10 @@ export default function Navbar() {
           </svg>
         </button>
         {logo}
-        {cart}
+        <div className="flex items-center gap-2">
+          {account}
+          {cart}
+        </div>
       </div>
     </header>
 
@@ -182,7 +195,7 @@ export default function Navbar() {
             </Link>
           ))}
           <p className="px-2 pb-1 pt-5 text-xs font-extrabold uppercase tracking-[0.18em] text-mustard">Tilanga Ji</p>
-          {[{ href: "/", label: "Home" }, ...pageLinks, { href: "/account", label: "Mera account / Mere orders" }].map((l) => (
+          {[{ href: "/", label: "Home" }, ...pageLinks, { href: loggedIn ? "/account" : "/login", label: loggedIn ? "Mera account / Mere orders" : "Login / Sign up" }].map((l) => (
             <Link key={l.href} href={l.href} onClick={() => setDrawer(false)} className="block rounded-xl px-3 py-2.5 text-[16px] font-bold text-ink hover:bg-butter">
               {l.label}
             </Link>

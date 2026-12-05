@@ -1,4 +1,5 @@
 import "./globals.css";
+import { cookies } from "next/headers";
 import { Hind, Nunito, Rozha_One } from "next/font/google";
 import { CartProvider } from "@/context/CartContext";
 import Navbar from "@/components/Navbar";
@@ -63,7 +64,9 @@ export const viewport = {
   themeColor: "#2F4A1D",
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  // Only whether a session cookie exists — the header just picks its label.
+  const loggedIn = (await cookies()).has("tj_session");
   return (
     // suppressHydrationWarning: the splash script tags <html> before React loads.
     <html lang="en" suppressHydrationWarning className={`h-full antialiased ${nunito.variable} ${hind.variable} ${rozha.variable}`}>
@@ -71,7 +74,7 @@ export default function RootLayout({ children }) {
         <Splash />
         <CartProvider>
           <AnnouncementBar />
-          <Navbar />
+          <Navbar loggedIn={loggedIn} />
           <main className="flex-1">{children}</main>
           <Footer />
           <WhatsAppFloatButton />

@@ -12,6 +12,7 @@ import { retailOrderWhatsappLink } from "@/lib/whatsapp";
 import PaymentLogos from "@/components/PaymentLogos";
 import InvoicePreview from "@/components/InvoicePreview";
 import Confetti from "@/components/Confetti";
+import LoginForm from "@/components/account/LoginForm";
 
 const RAZORPAY_SCRIPT = "https://checkout.razorpay.com/v1/checkout.js";
 
@@ -50,16 +51,19 @@ export default function CheckoutPage() {
   // An online order that exists on the server but isn't paid yet.
   const [pending, setPending] = useState(null); // { order, razorpay, error }
   const [placed, setPlaced] = useState(null);
-  // The signed-in customer (null = guest: a password makes the account).
+  // The signed-in customer. Ordering needs an account, so guests see
+  // Login / Sign up first.
   const [me, setMe] = useState(null);
-  const [password, setPassword] = useState("");
+  const [meLoaded, setMeLoaded] = useState(false);
 
   useEffect(() => {
     let live = true;
     fetch("/api/account/me", { cache: "no-store" })
       .then((r) => r.json())
       .then(({ customer }) => {
-        if (!live || !customer) return;
+        if (!live) return;
+        setMeLoaded(true);
+        if (!customer) return;
         setMe(customer);
         setForm((f) => ({
           name: f.name || customer.name || "",
@@ -68,7 +72,7 @@ export default function CheckoutPage() {
           pincode: f.pincode || customer.pincode || "",
         }));
       })
-      .catch(() => {});
+      .catch(() => live && setMeLoaded(true));
     return () => {
       live = false;
     };
@@ -92,7 +96,6 @@ export default function CheckoutPage() {
     if (form.address.trim().length < 10) next.address = "Enter your full address — house, street, area, city.";
     if (!/^[1-9]\d{5}$/.test(form.pincode)) next.pincode = "Enter a valid 6-digit pincode.";
     else if (!estimateDelivery(form.pincode)) next.pincode = "Sorry — we deliver within Bihar only for now.";
-    if (!me && password.length < 6) next.password = "Password kam se kam 6 akshar ka rakhiye.";
     setErrors(next);
     const firstBad = Object.keys(next)[0];
     if (firstBad) {
@@ -170,10 +173,13 @@ export default function CheckoutPage() {
       items: items.map((i) => ({ slug: i.slug, boxes: i.boxes || 1, qty: i.qty })),
       customer: form,
       payment: method,
-      ...(me ? {} : { password }),
     });
     if (!ok) {
       setBusy("");
+      if (data.needLogin) {
+        setMe(null);
+        return;
+      }
       if (data.fieldErrors) setErrors(data.fieldErrors);
       setFormError(data.error || "Something went wrong. Please try again.");
       return;
@@ -212,11 +218,30 @@ export default function CheckoutPage() {
     );
   }
 
+  // ---- Not signed in: Login / Sign up first (Flipkart-style) ---------------
+  if (!meLoaded || !me) {
+    return (
+      <div className="mx-auto max-w-6xl px-4 pb-24 pt-10 sm:px-6">
+        <Steps current={1} />
+        <div className="mt-8 grid items-start gap-10 lg:grid-cols-[1fr_24rem] lg:gap-14">
+          {meLoaded ? (
+            <LoginForm embedded next="/checkout" whatsappNumber={whatsapp.number} />
+          ) : (
+            <div className="flex h-64 items-center justify-center text-leaf">
+              <Spinner large />
+            </div>
+          )}
+          <OrderSummary items={items} pending={null} subtotal={subtotal} deliveryFee={deliveryFee} total={total} retail={retail} />
+        </div>
+      </div>
+    );
+  }
+
   const locked = Boolean(pending) || Boolean(busy);
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-24 pt-10 sm:px-6">
-      <Steps current={1} />
+      <Steps current={2} />
       <h1 className="mt-6 font-display text-4xl text-leaf sm:text-5xl">ऑर्डर पूरा करें</h1>
 
       <div className="mt-10 grid items-start gap-10 lg:grid-cols-[1fr_24rem] lg:gap-14">
@@ -275,35 +300,11 @@ export default function CheckoutPage() {
                   <p className="font-semibold text-mustard">We deliver within Bihar only.</p>
                 )}
               </div>
-              {me ? (
+              {me && (
                 <p className="rounded-md border border-leaf/20 bg-cream-dark/40 px-4 py-3 text-sm text-ink/75 sm:col-span-2">
                   ✓ Logged in as <span className="font-semibold text-leaf">{me.name}</span> (+91 {me.phone}). Ye order aapke account mein judega.{" "}
                   <Link href="/account" className="font-semibold text-leaf underline underline-offset-4">Mere orders</Link>
                 </p>
-              ) : (
-                <Field
-                  name="password"
-                  label="Password banaiye"
-                  error={errors.password}
-                  hint="Isi number + password se orders dekhein"
-                  full
-                >
-                  <input
-                    type="password"
-                    value={password}
-                    onChange={(e) => {
-                      setPassword(e.target.value);
-                      if (errors.password) setErrors((er) => ({ ...er, password: undefined }));
-                    }}
-                    autoComplete="new-password"
-                    placeholder="Kam se kam 6 akshar"
-                    className={inputClass(errors.password)}
-                  />
-                  <span className="mt-1.5 block text-xs text-ink/55">
-                    Pehle se account hai? Wahi password daaliye, ya{" "}
-                    <Link href="/login?next=/checkout" className="font-semibold text-leaf underline underline-offset-4">login kariye</Link>.
-                  </span>
-                </Field>
               )}
             </fieldset>
           </section>
@@ -394,7 +395,7 @@ export default function CheckoutPage() {
 // ---------------------------------------------------------------------------
 
 function Steps({ current }) {
-  const steps = ["Cart", "Details & payment", "Done"];
+  const steps = ["Cart", "Login", "Address & payment", "Done"];
   return (
     <ol className="flex items-center gap-2 text-xs font-semibold sm:text-sm">
       {steps.map((label, i) => (
@@ -577,7 +578,7 @@ function OrderPlaced({ order, whatsapp }) {
   return (
     <div className="mx-auto max-w-3xl px-4 pb-24 pt-10 sm:px-6">
       <Confetti />
-      <Steps current={2} />
+      <Steps current={3} />
 
       <div className="mt-10 text-center">
         <span className="op-check mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-leaf text-cream shadow-[0_0_0_8px_var(--cream-dark)]">

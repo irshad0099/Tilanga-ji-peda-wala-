@@ -127,6 +127,7 @@ export default async function AccountPage() {
           <h1 className="mt-1 font-display text-4xl text-leaf sm:text-5xl">Namaste, {customer.name.split(" ")[0]}!</h1>
           <p className="mt-2 text-sm text-ink/65">
             +91 {customer.phone}
+            {customer.email ? ` · ${customer.email}` : ""}
             {customer.address ? ` · ${customer.address}, ${customer.pincode}` : ""}
           </p>
         </div>
