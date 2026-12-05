@@ -6,20 +6,27 @@ import Link from "next/link";
 // Step 1 of a self-service reset: ask for the account's email, send a link.
 export default function ForgotForm({ whatsappNumber }) {
   const [email, setEmail] = useState("");
-  const [state, setState] = useState({ busy: false, sent: false, error: "", unavailable: false });
+  const [state, setState] = useState({ busy: false, sent: false, error: "", unavailable: false, notFound: false });
 
   async function submit(e) {
     e.preventDefault();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setState((s) => ({ ...s, error: "Sahi email daaliye." }));
-    setState({ busy: true, sent: false, error: "", unavailable: false });
+    setState({ busy: true, sent: false, error: "", unavailable: false, notFound: false });
     const res = await fetch("/api/account/forgot", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email }),
     }).catch(() => null);
     const data = res ? await res.json().catch(() => ({})) : {};
-    if (res?.ok) setState({ busy: false, sent: true, error: "", unavailable: false });
-    else setState({ busy: false, sent: false, error: data.error || "Kuch gadbad hui. Dobara kariye.", unavailable: Boolean(data.unavailable) });
+    if (res?.ok) setState({ busy: false, sent: true, error: "", unavailable: false, notFound: false });
+    else
+      setState({
+        busy: false,
+        sent: false,
+        error: data.error || "Kuch gadbad hui. Dobara kariye.",
+        unavailable: Boolean(data.unavailable),
+        notFound: res?.status === 404 && /koi account nahi/.test(data.error || ""),
+      });
   }
 
   const wa = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent("Namaste, main Tilangaji website ka password bhool gaya hoon. Mera mobile number: __________")}`;
@@ -32,7 +39,7 @@ export default function ForgotForm({ whatsappNumber }) {
           <div className="mt-5 space-y-3 text-center text-[15px] text-ink/75">
             <p className="text-4xl">📧</p>
             <p>
-              Agar <span className="font-semibold text-leaf">{email}</span> se koi account hai, to usme <b>naya password banane ka link</b> bhej diya hai.
+              <span className="font-semibold text-leaf">{email}</span> par <b>naya password banane ka link</b> bhej diya hai.
             </p>
             <p className="text-sm text-ink/60">Inbox ke saath <b>Spam / Promotions</b> folder bhi dekhiye. Link 30 minute tak chalega.</p>
             <Link href="/login" className="mt-3 inline-block font-semibold text-leaf underline underline-offset-4">Login par wapas</Link>
@@ -52,7 +59,17 @@ export default function ForgotForm({ whatsappNumber }) {
                 placeholder="aapka@gmail.com"
                 className={`w-full rounded-lg border bg-cream px-4 py-3 text-[15px] outline-none focus:border-leaf ${state.error ? "border-mustard" : "border-leaf/30"}`}
               />
-              {state.error && <p className="text-sm font-semibold text-mustard">{state.error}</p>}
+              {state.error && (
+                <p className="text-sm font-semibold text-mustard">
+                  {state.error}
+                  {state.notFound && (
+                    <>
+                      {" "}
+                      <Link href="/login?mode=signup" className="text-leaf underline underline-offset-4">Naya account banaiye</Link>
+                    </>
+                  )}
+                </p>
+              )}
               <button disabled={state.busy} className="w-full rounded-lg bg-leaf py-3.5 text-[15px] font-bold text-cream btn-3d hover:bg-leaf-dark disabled:opacity-70">
                 {state.busy ? "Bhej rahe hain…" : "Reset link bhejiye"}
               </button>
