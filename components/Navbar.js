@@ -110,7 +110,7 @@ export default function Navbar() {
           <Link href="/" aria-label="Home" className={`text-leaf-dark transition hover:text-leaf ${pathname === "/" ? "" : "opacity-80"}`}>
             <Icon name="home" />
           </Link>
-          <Link href="/login" aria-label="Login" className="text-leaf-dark opacity-80 transition hover:text-leaf hover:opacity-100">
+          <Link href="/account" aria-label="Mera account / Mere orders" className="text-leaf-dark opacity-80 transition hover:text-leaf hover:opacity-100">
             <Icon name="user" />
           </Link>
           {pageLinks.map((l) => (
@@ -182,7 +182,7 @@ export default function Navbar() {
             </Link>
           ))}
           <p className="px-2 pb-1 pt-5 text-xs font-extrabold uppercase tracking-[0.18em] text-mustard">Tilanga Ji</p>
-          {[{ href: "/", label: "Home" }, ...pageLinks, { href: "/login", label: "Login" }].map((l) => (
+          {[{ href: "/", label: "Home" }, ...pageLinks, { href: "/account", label: "Mera account / Mere orders" }].map((l) => (
             <Link key={l.href} href={l.href} onClick={() => setDrawer(false)} className="block rounded-xl px-3 py-2.5 text-[16px] font-bold text-ink hover:bg-butter">
               {l.label}
             </Link>

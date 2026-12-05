@@ -2,7 +2,7 @@ import { getSettings } from "@/lib/db/settings.server";
 
 export const metadata = { title: "Privacy Policy", alternates: { canonical: "/privacy" } };
 
-const UPDATED = "21 November 2026";
+const UPDATED = "5 December 2026";
 
 function Section({ title, children }) {
   return (
@@ -15,8 +15,9 @@ function Section({ title, children }) {
 
 // Describes what the site actually does: an order form (name, phone,
 // address, pincode), orders kept in MongoDB, payments via Razorpay, the cart
-// and recent order IDs in the browser's own storage, and no analytics or
-// advertising trackers. Update it if any of that changes.
+// and recent order IDs in the browser's own storage, optional customer
+// accounts, and our own first-party visit counts (no third-party analytics or
+// advertising trackers). Update it if any of that changes.
 export default async function PrivacyPage() {
   const { shop, phones } = await getSettings();
   const phone = phones[0];
@@ -43,10 +44,19 @@ export default async function PrivacyPage() {
               We never see or store your card number, UPI PIN or bank login.
             </li>
             <li>
+              <strong>Your account</strong>, if you have one: your name, mobile number, last delivery address and a
+              securely scrambled (hashed) password — we can never read your password.
+            </li>
+            <li>
+              <strong>Visit counts</strong>: which pages are opened, the approximate city and state (worked out from
+              the network, never your exact location), the type of device and browser, and the site that sent you here.
+              A random visitor number is kept in your browser to count repeat visits. We do not store your IP address.
+            </li>
+            <li>
               <strong>Messages</strong> you send us on WhatsApp or by phone.
             </li>
           </ul>
-          <p>We do not use advertising or analytics trackers on this website.</p>
+          <p>We do not use third-party advertising or analytics trackers on this website. Visit counts stay with us and are deleted after 6 months.</p>
         </Section>
 
         <Section title="How we use it">

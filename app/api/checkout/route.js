@@ -3,8 +3,24 @@ import { isDbConfigured } from "@/lib/mongodb";
 import { createOrder, updateOrder } from "@/lib/db/orders.server";
 import { CheckoutError, priceCart, validateCustomer } from "@/lib/db/checkout.server";
 import { createRazorpayOrder, isRazorpayConfigured, razorpayKeyId } from "@/lib/razorpay.server";
+import {
+  AccountError,
+  authenticate,
+  checkPassword,
+  createCustomer,
+  ensureAccountIndexes,
+  findCustomerByPhone,
+  saveCustomerAddress,
+} from "@/lib/db/customers.server";
+import { getCurrentCustomer, startSession } from "@/lib/session.server";
 
-// Place an order. Body: { items: [{ slug, qty }], customer, payment: "online" | "cod" }.
+const fieldError = (field, message) =>
+  NextResponse.json({ error: message, fieldErrors: { [field]: message } }, { status: 400 });
+
+// Place an order. Body: { items: [{ slug, qty }], customer, payment: "online" | "cod", password? }.
+// Every order belongs to a customer account: a signed-in customer's own, or
+// one made here from the checkout mobile number + the password they chose
+// (an existing number must give its password). The browser is signed in after.
 // For "online" the response also carries what the browser needs to open
 // Razorpay Checkout; the order stays "awaiting_payment" until it's verified.
 export async function POST(req) {
@@ -40,10 +56,32 @@ export async function POST(req) {
     throw err;
   }
 
+  let account = await getCurrentCustomer();
+  if (!account) {
+    const password = typeof body?.password === "string" ? body.password : "";
+    try {
+      await ensureAccountIndexes();
+      if (await findCustomerByPhone(customer.phone)) {
+        if (!password) return fieldError("password", "Is number se account pehle se bana hai. Apna password daaliye.");
+        account = await authenticate(customer.phone, password);
+      } else {
+        const pwError = checkPassword(password);
+        if (pwError) return fieldError("password", pwError);
+        account = await createCustomer({ name: customer.name, phone: customer.phone, password });
+      }
+    } catch (err) {
+      if (err instanceof AccountError) return fieldError(err.field === "phone" ? "phone" : "password", err.message);
+      throw err;
+    }
+    await startSession(account._id);
+  }
+  await saveCustomerAddress(account._id, { address: customer.address, pincode: customer.pincode }).catch(() => {});
+
   const order = await createOrder({
     type: "retail",
     ...priced,
     customer,
+    customerId: account._id,
     payment,
     paymentStatus: payment === "cod" ? "cod" : "awaiting_payment",
     status: payment === "cod" ? "Placed" : "Payment pending",

@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { findOrder, orderStages, paymentStatusLabels } from "@/lib/orders";
 import { formatRupees } from "@/lib/format";
+import { expectedDelivery } from "@/lib/eta";
 
 export default function TrackOrderPage() {
   const [orderId, setOrderId] = useState("");
@@ -11,16 +12,30 @@ export default function TrackOrderPage() {
   const [searched, setSearched] = useState(false);
   const [searching, setSearching] = useState(false);
 
-  async function handleSearch(e) {
-    e.preventDefault();
+  async function search(id) {
     setSearching(true);
-    const found = await findOrder(orderId);
+    const found = await findOrder(id);
     setOrder(found || null);
     setSearched(true);
     setSearching(false);
   }
 
+  function handleSearch(e) {
+    e.preventDefault();
+    search(orderId);
+  }
+
+  // /track-order?id=TJ-123456 (from My Orders and the order-placed page).
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("id");
+    if (id) {
+      setOrderId(id);
+      search(id);
+    }
+  }, []);
+
   const currentStageIndex = order ? orderStages.indexOf(order.status) : -1;
+  const eta = expectedDelivery(order);
   const unpaid = ["awaiting_payment", "failed"].includes(order?.paymentStatus);
   const lines = order ? order.items.map((i) => ({ label: `${i.name} × ${i.qty}`, amount: i.price * i.qty })) : [];
 
@@ -29,7 +44,8 @@ export default function TrackOrderPage() {
       <div className="text-center">
         <h1 className="font-display text-3xl text-leaf">Track Your Order</h1>
         <p className="mt-3 text-[15px] text-ink/70">
-          Enter the order ID you received at checkout (for example, TJ-482913).
+          Enter the order ID you received at checkout (for example, TJ-482913).{" "}
+          <Link href="/account" className="font-semibold text-leaf underline underline-offset-4">Login karke saare orders dekhein</Link>
         </p>
       </div>
 
@@ -86,6 +102,14 @@ export default function TrackOrderPage() {
                 </li>
               ))}
             </ol>
+          )}
+
+          {eta && (
+            <p className="mt-6 rounded-lg bg-butter/60 px-4 py-3 text-center text-[15px]">
+              <span className="text-ink/65">{eta.label}: </span>
+              <span className="font-bold text-leaf-dark">{eta.text}</span>
+              {eta.label !== "Delivered" && <span className="mt-0.5 block text-xs text-ink/55">Courier din batate hain, time nahi. Delivery wale din &quot;Out for Delivery&quot; dikhega.</span>}
+            </p>
           )}
 
           <ul className="mt-8 space-y-2 border-t border-gold/30 pt-4 text-sm">

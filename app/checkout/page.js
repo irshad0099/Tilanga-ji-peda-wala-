@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
@@ -50,6 +50,29 @@ export default function CheckoutPage() {
   // An online order that exists on the server but isn't paid yet.
   const [pending, setPending] = useState(null); // { order, razorpay, error }
   const [placed, setPlaced] = useState(null);
+  // The signed-in customer (null = guest: a password makes the account).
+  const [me, setMe] = useState(null);
+  const [password, setPassword] = useState("");
+
+  useEffect(() => {
+    let live = true;
+    fetch("/api/account/me", { cache: "no-store" })
+      .then((r) => r.json())
+      .then(({ customer }) => {
+        if (!live || !customer) return;
+        setMe(customer);
+        setForm((f) => ({
+          name: f.name || customer.name || "",
+          phone: f.phone || customer.phone || "",
+          address: f.address || customer.address || "",
+          pincode: f.pincode || customer.pincode || "",
+        }));
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
 
   // If Razorpay isn't set up on the server, cash on delivery is the only way.
   const method = payments.online ? payment : "cod";
@@ -69,6 +92,7 @@ export default function CheckoutPage() {
     if (form.address.trim().length < 10) next.address = "Enter your full address — house, street, area, city.";
     if (!/^[1-9]\d{5}$/.test(form.pincode)) next.pincode = "Enter a valid 6-digit pincode.";
     else if (!estimateDelivery(form.pincode)) next.pincode = "Sorry — we deliver within Bihar only for now.";
+    if (!me && password.length < 6) next.password = "Password kam se kam 6 akshar ka rakhiye.";
     setErrors(next);
     const firstBad = Object.keys(next)[0];
     if (firstBad) {
@@ -146,6 +170,7 @@ export default function CheckoutPage() {
       items: items.map((i) => ({ slug: i.slug, boxes: i.boxes || 1, qty: i.qty })),
       customer: form,
       payment: method,
+      ...(me ? {} : { password }),
     });
     if (!ok) {
       setBusy("");
@@ -250,6 +275,36 @@ export default function CheckoutPage() {
                   <p className="font-semibold text-mustard">We deliver within Bihar only.</p>
                 )}
               </div>
+              {me ? (
+                <p className="rounded-md border border-leaf/20 bg-cream-dark/40 px-4 py-3 text-sm text-ink/75 sm:col-span-2">
+                  ✓ Logged in as <span className="font-semibold text-leaf">{me.name}</span> (+91 {me.phone}). Ye order aapke account mein judega.{" "}
+                  <Link href="/account" className="font-semibold text-leaf underline underline-offset-4">Mere orders</Link>
+                </p>
+              ) : (
+                <Field
+                  name="password"
+                  label="Password banaiye"
+                  error={errors.password}
+                  hint="Isi number + password se orders dekhein"
+                  full
+                >
+                  <input
+                    type="password"
+                    value={password}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      if (errors.password) setErrors((er) => ({ ...er, password: undefined }));
+                    }}
+                    autoComplete="new-password"
+                    placeholder="Kam se kam 6 akshar"
+                    className={inputClass(errors.password)}
+                  />
+                  <span className="mt-1.5 block text-xs text-ink/55">
+                    Pehle se account hai? Wahi password daaliye, ya{" "}
+                    <Link href="/login?next=/checkout" className="font-semibold text-leaf underline underline-offset-4">login kariye</Link>.
+                  </span>
+                </Field>
+              )}
             </fieldset>
           </section>
 
@@ -573,7 +628,7 @@ function OrderPlaced({ order, whatsapp }) {
 
       <div className="mt-12 flex flex-wrap justify-center gap-3">
         <Link
-          href="/track-order"
+          href={`/track-order?id=${order.id}`}
           className="rounded-md bg-leaf px-6 py-3 text-[15px] font-semibold text-cream hover:bg-leaf-dark"
         >
           Track this order
@@ -586,6 +641,9 @@ function OrderPlaced({ order, whatsapp }) {
         >
           Share on WhatsApp
         </a>
+        <Link href="/account" className="rounded-md border-2 border-leaf px-6 py-3 text-[15px] font-semibold text-leaf hover:bg-leaf hover:text-cream">
+          Mere orders
+        </Link>
         <Link href="/menu" className="px-2 py-3 text-[15px] font-semibold text-leaf underline decoration-gold decoration-2 underline-offset-4">
           Continue shopping
         </Link>
