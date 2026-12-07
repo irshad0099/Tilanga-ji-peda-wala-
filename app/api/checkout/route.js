@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
+import { sendOrderConfirmation } from "@/lib/orderEmail.server";
 import { isDbConfigured } from "@/lib/mongodb";
 import { createOrder, updateOrder } from "@/lib/db/orders.server";
 import { CheckoutError, priceCart, validateCustomer } from "@/lib/db/checkout.server";
@@ -61,7 +62,10 @@ export async function POST(req) {
     status: payment === "cod" ? "Placed" : "Payment pending",
   });
 
-  if (payment === "cod") return NextResponse.json({ order }, { status: 201 });
+  if (payment === "cod") {
+    after(() => sendOrderConfirmation(order.id));
+    return NextResponse.json({ order }, { status: 201 });
+  }
 
   try {
     const rzp = await createRazorpayOrder({

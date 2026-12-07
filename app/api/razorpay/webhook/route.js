@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
+import { sendOrderConfirmation } from "@/lib/orderEmail.server";
 import { isDbConfigured } from "@/lib/mongodb";
 import { getOrder, getOrderByRazorpayOrderId, markOrderPaid, markPaymentFailed } from "@/lib/db/orders.server";
 import { verifyWebhookSignature } from "@/lib/razorpay.server";
@@ -40,6 +41,7 @@ export async function POST(req) {
       return NextResponse.json({ ok: true });
     }
     await markOrderPaid(order.id, { razorpayPaymentId: payment?.id, method: payment?.method });
+    after(() => sendOrderConfirmation(order.id));
   } else if (event.event === "payment.failed") {
     await markPaymentFailed(order.id, payment?.error_description);
   }
