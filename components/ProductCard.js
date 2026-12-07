@@ -31,8 +31,8 @@ export default function ProductCard({ product }) {
           src={product.image}
           alt={product.name}
           width={600}
-          height={600}
-          className="aspect-square w-full object-cover transition-transform duration-700 group-hover:scale-110"
+          height={750}
+          className="aspect-[4/5] w-full object-cover transition-transform duration-700 group-hover:scale-110"
         />
         {/* One ribbon, most important first: sold out › shop only › sale. */}
         {soldOut ? (
