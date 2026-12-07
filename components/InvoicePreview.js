@@ -114,6 +114,7 @@ export default function InvoicePreview({ order }) {
           <div className="mt-4 ml-auto max-w-xs space-y-1 text-sm">
             <Row label="Subtotal" value={formatRupees(inv.subtotal)} />
             {inv.deliveryFee > 0 && <Row label="Delivery" value={formatRupees(inv.deliveryFee)} />}
+            {inv.discount > 0 && <Row label="Online payment discount" value={`- ${formatRupees(inv.discount)}`} />}
             <Row label="Total" value={formatRupees(inv.total)} bold />
             {inv.amountPaid > 0 && (
               <>

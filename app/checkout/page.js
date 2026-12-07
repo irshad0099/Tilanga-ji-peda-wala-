@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 import { formatRupees } from "@/lib/format";
 import { estimateDelivery } from "@/lib/shipping";
+import { onlineDiscountLabel, orderTotals } from "@/lib/pricing";
 import { rememberOrder } from "@/lib/orders";
 import { useSettings } from "@/lib/useSettings";
 import { retailOrderWhatsappLink } from "@/lib/whatsapp";
@@ -81,9 +82,33 @@ export default function CheckoutPage() {
 
   // If Razorpay isn't set up on the server, cash on delivery is the only way.
   const method = payments.online ? payment : "cod";
-  const deliveryFee = subtotal > 0 && subtotal < retail.freeShippingAbove ? retail.flatShippingFee : 0;
-  const total = subtotal + deliveryFee;
+  const { deliveryFee, discount, offOnline, full, total } = orderTotals(subtotal, retail, method);
+  const offLabel = onlineDiscountLabel(retail);
   const estimate = form.pincode.length === 6 ? estimateDelivery(form.pincode) : null;
+
+  // India Post check while typing: catches a wrong pincode before ordering.
+  // { code, status: "checking" | "ok" | "bad" | "unknown", text }
+  const [pin, setPin] = useState(null);
+  useEffect(() => {
+    const code = form.pincode;
+    if (!/^[1-9]\d{5}$/.test(code) || !estimateDelivery(code)) return;
+    let live = true;
+    setPin({ code, status: "checking" });
+    fetch(`/api/pincode?code=${code}`)
+      .then((r) => r.json())
+      .then((d) => {
+        if (!live) return;
+        if (d.valid === false) setPin({ code, status: "bad", text: "Ye pincode India Post mein nahi mila. Sahi pincode daaliye." });
+        else if (d.valid && !d.deliverable) setPin({ code, status: "bad", text: `Ye pincode ${d.state} ka hai — abhi sirf Bihar mein delivery hai.` });
+        else if (d.valid) setPin({ code, status: "ok", text: [d.places?.[0], d.district, d.state].filter(Boolean).join(", ") });
+        else setPin({ code, status: "unknown" });
+      })
+      .catch(() => live && setPin({ code, status: "unknown" }));
+    return () => {
+      live = false;
+    };
+  }, [form.pincode]);
+  const pinNow = pin?.code === form.pincode ? pin : null;
 
   function setField(name, value) {
     setForm((f) => ({ ...f, [name]: value }));
@@ -97,6 +122,7 @@ export default function CheckoutPage() {
     if (form.address.trim().length < 10) next.address = "Enter your full address — house, street, area, city.";
     if (!/^[1-9]\d{5}$/.test(form.pincode)) next.pincode = "Enter a valid 6-digit pincode.";
     else if (!estimateDelivery(form.pincode)) next.pincode = "Sorry — we deliver within Bihar only for now.";
+    else if (pinNow?.status === "bad") next.pincode = pinNow.text;
     setErrors(next);
     const firstBad = Object.keys(next)[0];
     if (firstBad) {
@@ -232,7 +258,7 @@ export default function CheckoutPage() {
               <Spinner large />
             </div>
           )}
-          <OrderSummary items={items} pending={null} subtotal={subtotal} deliveryFee={deliveryFee} total={total} retail={retail} />
+          <OrderSummary items={items} pending={null} subtotal={subtotal} deliveryFee={deliveryFee} discount={discount} total={total} retail={retail} />
         </div>
       </div>
     );
@@ -291,8 +317,13 @@ export default function CheckoutPage() {
                 />
               </Field>
               <div className="flex items-end pb-3 text-sm">
-                {estimate && !errors.pincode && (
+                {estimate && !errors.pincode && pinNow?.status === "bad" && (
+                  <p className="font-semibold text-mustard">✕ {pinNow.text}</p>
+                )}
+                {estimate && !errors.pincode && pinNow?.status === "checking" && <p className="text-ink/55">Pincode check ho raha hai…</p>}
+                {estimate && !errors.pincode && pinNow?.status !== "bad" && pinNow?.status !== "checking" && (
                   <p className="text-leaf">
+                    {pinNow?.status === "ok" && <span className="block text-xs font-semibold">✓ {pinNow.text}</span>}
                     <span className="font-semibold">{estimate.days}</span>
                     <span className="text-ink/60"> · {estimate.zone}</span>
                   </p>
@@ -319,9 +350,16 @@ export default function CheckoutPage() {
                 disabled={!payments.online}
                 onSelect={() => setPayment("online")}
                 title="Pay online"
-                badge={payments.online ? "Instant confirmation" : "Not available right now"}
+                badge={payments.online ? (offOnline > 0 ? <OffBadge>{offLabel}</OffBadge> : "Instant confirmation") : "Not available right now"}
                 body={
                   <>
+                    {payments.online && offOnline > 0 && (
+                      <p className="mb-3 flex flex-wrap items-baseline gap-x-2 text-[15px]">
+                        <s className="text-ink/45">{formatRupees(full)}</s>
+                        <span className="text-lg font-bold text-leaf">{formatRupees(full - offOnline)}</span>
+                        <span className="text-sm font-semibold text-leaf">· aap {formatRupees(offOnline)} bachayenge</span>
+                      </p>
+                    )}
                     <PaymentLogos />
                     <p className="mt-2.5 text-xs text-ink/55">
                       UPI, debit/credit card, netbanking or wallet — secured by Razorpay.
@@ -333,7 +371,14 @@ export default function CheckoutPage() {
                 checked={method === "cod"}
                 onSelect={() => setPayment("cod")}
                 title="Cash on Delivery"
-                body={<p className="text-sm text-ink/65">Pay in cash when the box reaches you.</p>}
+                body={
+                  <p className="text-sm text-ink/65">
+                    Pay {formatRupees(full)} in cash when the box reaches you.
+                    {payments.online && offOnline > 0 && (
+                      <span className="mt-1 block text-xs text-ink/55">Online pay karne par {formatRupees(offOnline)} kam lagega.</span>
+                    )}
+                  </p>
+                }
               />
             </fieldset>
           </section>
@@ -362,7 +407,9 @@ export default function CheckoutPage() {
                     <Spinner /> {busy === "placing" ? "Placing your order…" : "Opening payment…"}
                   </>
                 ) : method === "online" ? (
-                  <>Pay {formatRupees(total)} securely →</>
+                  <>
+                    Pay {discount > 0 && <s className="font-normal opacity-60">{formatRupees(full)}</s>} {formatRupees(total)} securely →
+                  </>
                 ) : (
                   <>Place order · {formatRupees(total)}</>
                 )}
@@ -377,7 +424,7 @@ export default function CheckoutPage() {
           )}
         </form>
 
-        <OrderSummary items={items} pending={pending} subtotal={subtotal} deliveryFee={deliveryFee} total={total} retail={retail} />
+        <OrderSummary items={items} pending={pending} subtotal={subtotal} deliveryFee={deliveryFee} discount={discount} total={total} retail={retail} />
       </div>
 
       {busy === "verifying" && (
@@ -511,13 +558,18 @@ function PaymentIncomplete({ pending, busy, onRetry, onCod, onEdit }) {
   );
 }
 
-function OrderSummary({ items, pending, subtotal, deliveryFee, total, retail }) {
+function OffBadge({ children }) {
+  return <span className="rounded-full bg-leaf px-2.5 py-0.5 text-[11px] font-bold text-cream">{children}</span>;
+}
+
+function OrderSummary({ items, pending, subtotal, deliveryFee, discount, total, retail }) {
   // Once an order exists, show the server's priced copy — that's what is charged.
   const o = pending?.order;
   const lines = o ? o.items : items;
   const sub = o ? o.subtotal : subtotal;
   const fee = o ? o.deliveryFee : deliveryFee;
   const tot = o ? o.total : total;
+  const off = o ? o.discount || 0 : discount;
   const toFree = retail.freeShippingAbove - sub;
 
   return (
@@ -559,10 +611,22 @@ function OrderSummary({ items, pending, subtotal, deliveryFee, total, retail }) 
         {fee > 0 && toFree > 0 && (
           <p className="text-xs text-ink/55">Add {formatRupees(toFree)} more for free delivery.</p>
         )}
+        {off > 0 && (
+          <div className="flex justify-between font-semibold text-leaf">
+            <dt>Online payment discount</dt>
+            <dd>− {formatRupees(off)}</dd>
+          </div>
+        )}
         <div className="flex items-baseline justify-between border-t border-gold/40 pt-3">
           <dt className="font-semibold text-leaf">Total</dt>
-          <dd className="font-display text-3xl text-leaf">{formatRupees(tot)}</dd>
+          <dd className="text-right">
+            {off > 0 && <s className="mr-2 text-base text-ink/45">{formatRupees(tot + off)}</s>}
+            <span className="font-display text-3xl text-leaf">{formatRupees(tot)}</span>
+          </dd>
         </div>
+        {off > 0 && (
+          <p className="rounded-md bg-leaf/10 px-3 py-2 text-center text-sm font-semibold text-leaf">🎉 Aap {formatRupees(off)} bacha rahe hain</p>
+        )}
       </dl>
       <ul className="space-y-1.5 border-t border-gold/30 bg-cream-dark/40 px-6 py-4 text-xs text-ink/65">
         <li>✦ Packed fresh the day it ships</li>
@@ -598,7 +662,10 @@ function OrderPlaced({ order, whatsapp }) {
           <p className="mt-1 font-display text-3xl tracking-wide text-leaf">{order.id}</p>
           <p className="mt-3 text-sm">
             {paid ? (
-              <span className="font-semibold text-leaf">✓ {formatRupees(order.total)} paid online</span>
+              <span className="font-semibold text-leaf">
+                ✓ {formatRupees(order.total)} paid online
+                {order.discount > 0 && <span className="block text-xs font-normal">Online payment par {formatRupees(order.discount)} bachaye 🎉</span>}
+              </span>
             ) : (
               <span className="font-semibold text-mustard">{formatRupees(order.total)} to pay in cash on delivery</span>
             )}

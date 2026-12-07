@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { useCart } from "@/context/CartContext";
 import { useSettings } from "@/lib/useSettings";
 import { formatRupees } from "@/lib/format";
+import { onlineDiscountLabel } from "@/lib/pricing";
 
 // Slide-in cart from the right: opens from the navbar cart button and after
 // "Add to cart", so shoppers can check what's in it without leaving the
@@ -132,6 +133,9 @@ export default function CartDrawer() {
                 <span className="font-display text-2xl font-black text-leaf-dark">{formatRupees(subtotal)}</span>
               </div>
               <p className="mt-0.5 text-xs text-ink/50">Delivery checkout par jodi jaayegi.</p>
+              {onlineDiscountLabel(settings.retail) && (
+                <p className="mt-2 rounded-md bg-leaf/10 px-3 py-1.5 text-xs font-semibold text-leaf">🎉 Online pay par {onlineDiscountLabel(settings.retail)}</p>
+              )}
               <Link
                 href="/checkout"
                 onClick={closeCart}

@@ -6,6 +6,7 @@ import { useCart } from "@/context/CartContext";
 import { formatRupees } from "@/lib/format";
 import { useSettings } from "@/lib/useSettings";
 import PaymentLogos from "@/components/PaymentLogos";
+import { orderTotals } from "@/lib/pricing";
 
 export default function CartPage() {
   const { items, updateQty, removeItem, subtotal, hydrated } = useCart();
@@ -23,8 +24,7 @@ export default function CartPage() {
     );
   }
 
-  const deliveryFee = subtotal > 0 && subtotal < retail.freeShippingAbove ? retail.flatShippingFee : 0;
-  const total = subtotal + deliveryFee;
+  const { deliveryFee, full: total, offOnline } = orderTotals(subtotal, retail, "cod");
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
@@ -73,6 +73,11 @@ export default function CartPage() {
           <span>Total</span>
           <span>{formatRupees(total)}</span>
         </div>
+        {offOnline > 0 && (
+          <p className="mt-3 rounded-md bg-leaf/10 px-3 py-2 text-sm text-leaf">
+            🎉 Online pay kariye: <s className="text-ink/45">{formatRupees(total)}</s> <b>{formatRupees(total - offOnline)}</b> — {formatRupees(offOnline)} ki bachat
+          </p>
+        )}
         <Link href="/checkout" className="mt-5 block rounded-md bg-leaf py-3.5 text-center text-[15px] font-semibold text-cream btn-3d">
           Proceed to checkout →
         </Link>

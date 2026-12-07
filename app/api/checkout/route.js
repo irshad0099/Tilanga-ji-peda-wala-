@@ -3,7 +3,7 @@ import { sendOrderConfirmation } from "@/lib/orderEmail.server";
 import { pushOrderEvent } from "@/lib/push.server";
 import { isDbConfigured } from "@/lib/mongodb";
 import { createOrder, updateOrder } from "@/lib/db/orders.server";
-import { CheckoutError, priceCart, validateCustomer } from "@/lib/db/checkout.server";
+import { CheckoutError, checkPincode, priceCart, validateCustomer } from "@/lib/db/checkout.server";
 import { createRazorpayOrder, isRazorpayConfigured, razorpayKeyId } from "@/lib/razorpay.server";
 import { saveCustomerAddress } from "@/lib/db/customers.server";
 import { getCurrentCustomer } from "@/lib/session.server";
@@ -39,13 +39,17 @@ export async function POST(req) {
   }
 
   const { customer, errors } = validateCustomer(body?.customer);
+  if (!errors.pincode) {
+    const bad = await checkPincode(customer.pincode);
+    if (bad) errors.pincode = bad;
+  }
   if (Object.keys(errors).length) {
     return NextResponse.json({ error: "Please check your details.", fieldErrors: errors }, { status: 400 });
   }
 
   let priced;
   try {
-    priced = await priceCart(body?.items);
+    priced = await priceCart(body?.items, payment);
   } catch (err) {
     if (err instanceof CheckoutError) return NextResponse.json({ error: err.message }, { status: 400 });
     throw err;

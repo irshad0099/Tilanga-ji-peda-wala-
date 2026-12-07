@@ -64,6 +64,7 @@ function OrderCard({ order }) {
           <span className="text-ink/65">
             {paymentStatusLabels[order.paymentStatus] || order.paymentStatus}
             {order.deliveryFee > 0 ? ` · delivery ${formatRupees(order.deliveryFee)}` : " · free delivery"}
+            {order.discount > 0 ? ` · ${formatRupees(order.discount)} off` : ""}
           </span>
           <span className="font-display text-xl text-leaf">{formatRupees(order.total)}</span>
         </div>
