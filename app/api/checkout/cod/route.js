@@ -1,5 +1,6 @@
 import { NextResponse, after } from "next/server";
 import { sendOrderConfirmation } from "@/lib/orderEmail.server";
+import { pushOrderEvent } from "@/lib/push.server";
 import { isDbConfigured } from "@/lib/mongodb";
 import { switchOrderToCod } from "@/lib/db/orders.server";
 
@@ -19,6 +20,6 @@ export async function POST(req) {
   if (!order) {
     return NextResponse.json({ error: "This order can't be switched to cash on delivery." }, { status: 409 });
   }
-  after(() => sendOrderConfirmation(order.id));
+  after(() => Promise.all([sendOrderConfirmation(order.id), pushOrderEvent(order.id, "confirmed")]));
   return NextResponse.json({ order });
 }

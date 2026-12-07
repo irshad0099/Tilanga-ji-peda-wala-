@@ -1,5 +1,6 @@
 import { NextResponse, after } from "next/server";
 import { sendOrderConfirmation } from "@/lib/orderEmail.server";
+import { pushOrderEvent } from "@/lib/push.server";
 import { isDbConfigured } from "@/lib/mongodb";
 import { getOrder, markOrderPaid } from "@/lib/db/orders.server";
 import { isRazorpayConfigured, verifyPaymentSignature } from "@/lib/razorpay.server";
@@ -34,6 +35,6 @@ export async function POST(req) {
   }
 
   const paid = await markOrderPaid(order.id, { razorpayPaymentId: razorpay_payment_id });
-  after(() => sendOrderConfirmation(order.id));
+  after(() => Promise.all([sendOrderConfirmation(order.id), pushOrderEvent(order.id, "confirmed")]));
   return NextResponse.json({ order: paid });
 }

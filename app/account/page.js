@@ -10,6 +10,7 @@ import { formatRupees } from "@/lib/format";
 import ProductCard from "@/components/ProductCard";
 import LogoutButton from "@/components/account/LogoutButton";
 import EmailForm from "@/components/account/EmailForm";
+import PushOptIn from "@/components/account/PushOptIn";
 
 export const metadata = {
   title: "Mere Orders",
@@ -136,6 +137,7 @@ export default async function AccountPage() {
       </div>
 
       {!customer.email && <EmailForm />}
+      <PushOptIn className="mt-6" />
 
       <dl className="mt-8 grid grid-cols-3 gap-3 text-center">
         {[

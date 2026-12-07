@@ -13,6 +13,7 @@ import PaymentLogos from "@/components/PaymentLogos";
 import InvoicePreview from "@/components/InvoicePreview";
 import Confetti from "@/components/Confetti";
 import LoginForm from "@/components/account/LoginForm";
+import PushOptIn from "@/components/account/PushOptIn";
 
 const RAZORPAY_SCRIPT = "https://checkout.razorpay.com/v1/checkout.js";
 
@@ -610,6 +611,8 @@ function OrderPlaced({ order, whatsapp }) {
           )}
         </div>
       </div>
+
+      <PushOptIn className="mx-auto mt-10 max-w-xl" />
 
       <ol className="mx-auto mt-12 grid max-w-2xl gap-6 sm:grid-cols-3">
         {[

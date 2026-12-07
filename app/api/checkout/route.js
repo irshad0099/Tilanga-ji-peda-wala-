@@ -1,5 +1,6 @@
 import { NextResponse, after } from "next/server";
 import { sendOrderConfirmation } from "@/lib/orderEmail.server";
+import { pushOrderEvent } from "@/lib/push.server";
 import { isDbConfigured } from "@/lib/mongodb";
 import { createOrder, updateOrder } from "@/lib/db/orders.server";
 import { CheckoutError, priceCart, validateCustomer } from "@/lib/db/checkout.server";
@@ -63,7 +64,7 @@ export async function POST(req) {
   });
 
   if (payment === "cod") {
-    after(() => sendOrderConfirmation(order.id));
+    after(() => Promise.all([sendOrderConfirmation(order.id), pushOrderEvent(order.id, "confirmed")]));
     return NextResponse.json({ order }, { status: 201 });
   }
 

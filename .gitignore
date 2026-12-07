@@ -42,3 +42,7 @@ yarn-error.log*
 next-env.d.ts
 
 .vercel
+
+# Firebase server key (secret)
+firebase-service-account*.json
+*-firebase-adminsdk-*.json

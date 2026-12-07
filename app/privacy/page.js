@@ -2,7 +2,7 @@ import { getSettings } from "@/lib/db/settings.server";
 
 export const metadata = { title: "Privacy Policy", alternates: { canonical: "/privacy" } };
 
-const UPDATED = "5 December 2026";
+const UPDATED = "7 December 2026";
 
 function Section({ title, children }) {
   return (
@@ -53,6 +53,10 @@ export default async function PrivacyPage() {
               A random visitor number is kept in your browser to count repeat visits. We do not store your IP address.
             </li>
             <li>
+              <strong>Notifications</strong>, only if you tap "Allow": a code for your browser (from Google Firebase) so
+              we can tell you when your order is packed, shipped and delivered. Turn them off any time in your browser settings.
+            </li>
+            <li>
               <strong>Messages</strong> you send us on WhatsApp or by phone.
             </li>
           </ul>
@@ -74,6 +78,9 @@ export default async function PrivacyPage() {
           <ul className="list-disc space-y-1.5 pl-5">
             <li>
               <strong>Razorpay</strong>, our payment partner, to process online payments.
+            </li>
+            <li>
+              <strong>Google Firebase</strong>, which delivers order notifications to browsers that allowed them.
             </li>
             <li>
               <strong>Courier and delivery partners</strong>, who receive your name, phone number and address to deliver
