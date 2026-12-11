@@ -1,7 +1,18 @@
+import Link from "next/link";
 import ReviewPhotoStrip from "@/components/product/ReviewPhotoStrip";
 import { RATING_WORDS } from "@/lib/reviewPhotos";
 
 // Reviews from customers who bought on the website (verified, approved in admin).
+
+// Reviews are written from "Mere orders" (only delivered orders), so the
+// button sends people there; logged-out visitors land on login first.
+function WriteButton({ className = "" }) {
+  return (
+    <Link href="/account#orders" className={`btn-3d inline-flex items-center justify-center gap-2 rounded-xl bg-leaf px-5 py-2.5 text-sm font-extrabold text-cream hover:bg-leaf-dark ${className}`}>
+      ✍️ Review likhiye
+    </Link>
+  );
+}
 
 function Stars({ value, className = "" }) {
   const full = Math.round(value);
@@ -21,7 +32,8 @@ export default function ProductReviews({ data }) {
       <div className="mx-auto max-w-2xl rounded-2xl border-2 border-dashed border-gold/50 bg-cream px-6 py-8 text-center">
         <p className="text-3xl">⭐</p>
         <p className="mt-2 font-display text-2xl text-leaf">Website par pehla review aapka ho sakta hai</p>
-        <p className="mt-1 text-sm text-ink/65">Order deliver hone ke baad &quot;Mere orders&quot; mein review dijiye — photo ke saath.</p>
+        <p className="mt-1 text-sm text-ink/65">Peda mil gaya? &quot;Mere orders&quot; mein apne delivered order par review dijiye — photo ke saath.</p>
+        <WriteButton className="mt-4" />
       </div>
     );
   }
@@ -48,6 +60,8 @@ export default function ProductReviews({ data }) {
             </li>
           ))}
         </ul>
+        <WriteButton className="mt-5 w-full" />
+        <p className="mt-1.5 text-center text-[11px] text-ink/50">Sirf delivered order par</p>
         {data.photos.length > 0 && (
           <>
             <p className="mt-5 text-xs font-extrabold uppercase tracking-wider text-ink/50">Customers ki photos</p>

@@ -105,6 +105,9 @@ function OrderCard({ order, reviewed }) {
               Courier tracking →
             </a>
           )}
+          {!failed && !["Delivered", "Cancelled"].includes(order.status) && (
+            <span className="w-full text-xs text-ink/50">⭐ Deliver hone ke baad yahan review de sakenge</span>
+          )}
           {order.status === "Delivered" && (
             <Link
               href={`/review/${order.id}`}
@@ -173,7 +176,7 @@ export default async function AccountPage() {
           </Link>
         </div>
       ) : (
-        <>
+        <div id="orders" className="scroll-mt-24">
           {active.length > 0 && (
             <section className="mt-10">
               <h2 className="font-display text-2xl text-leaf">Chal rahe orders</h2>
@@ -186,7 +189,7 @@ export default async function AccountPage() {
               <ul className="mt-4 grid gap-5 md:grid-cols-2">{past.map((o) => <OrderCard key={o.id} order={o} reviewed={reviewed.has(o.id)} />)}</ul>
             </section>
           )}
-        </>
+        </div>
       )}
 
       {products.length > 0 && (
