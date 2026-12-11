@@ -6,7 +6,7 @@ import { revalidateTag } from "next/cache";
 // shop drops its cached copy at once instead of within 5 minutes.
 // Header x-revalidate-secret must equal REVALIDATE_SECRET (set the same value
 // on both Vercel projects).
-const TAGS = ["products", "settings"];
+const TAGS = ["products", "settings", "reviews"];
 
 export async function POST(req) {
   const secret = process.env.REVALIDATE_SECRET || "";

@@ -13,6 +13,8 @@ import PromiseBand from "@/components/product/PromiseBand";
 import Branch from "@/components/Branch";
 import FaqFounder from "@/components/brand/FaqFounder";
 import ReviewsCarousel from "@/components/brand/ReviewsCarousel";
+import ProductReviews from "@/components/product/ProductReviews";
+import { getProductReviews } from "@/lib/db/reviews.server";
 import { JsonLd, productJsonLd, breadcrumbJsonLd, faqJsonLd } from "@/lib/seo";
 import { faqs } from "@/lib/faqs";
 
@@ -56,7 +58,7 @@ function SectionHeading({ children, sub, light = false }) {
 
 export default async function ProductPage({ params }) {
   const { slug } = await params;
-  const [product, settings, all] = await Promise.all([getMenuProductBySlug(slug), getSettings(), getMenuProducts()]);
+  const [product, settings, all, reviews] = await Promise.all([getMenuProductBySlug(slug), getSettings(), getMenuProducts(), getProductReviews(slug)]);
   if (!product) notFound();
   const { shop } = settings;
 
@@ -74,7 +76,7 @@ export default async function ProductPage({ params }) {
 
   return (
     <div className="overflow-x-clip">
-      <JsonLd data={productJsonLd(product, settings, productPhotos[product.slug])} />
+      <JsonLd data={productJsonLd(product, settings, productPhotos[product.slug], reviews)} />
       <JsonLd data={faqJsonLd(faqs)} />
       <JsonLd data={breadcrumbJsonLd([["Home", "/"], ["Menu", "/menu"], [product.name, `/product/${product.slug}`]])} />
       <ProductHero product={product} shop={shop} />
@@ -96,8 +98,13 @@ export default async function ProductPage({ params }) {
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <Reveal>
             <h2 className="text-center font-display text-4xl font-black text-leaf-dark sm:text-5xl">Customer Reviews</h2>
+            <p className="mt-2 text-center text-[15px] text-ink/65">Website se kharidne wale customers ke reviews</p>
           </Reveal>
-          <div className="mt-8">
+          <div id="reviews" className="mt-8 scroll-mt-24">
+            <ProductReviews data={reviews} />
+          </div>
+          <p className="mt-14 text-center font-display text-2xl font-black text-leaf-dark">Google par log kya kehte hain</p>
+          <div className="mt-6">
             <ReviewsCarousel googleUrl={shop.googleMapsUrl} />
           </div>
         </div>

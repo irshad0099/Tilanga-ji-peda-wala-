@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import Reveal from "@/components/Reveal";
+import InstallApp from "@/components/InstallApp";
 import VillageScene from "@/components/brand/VillageScene";
 import SceneParallax from "@/components/brand/SceneParallax";
 import { getSettings } from "@/lib/db/settings.server";
@@ -63,6 +64,7 @@ export default async function Footer() {
           <p className="mt-5 max-w-xs text-[15px] font-semibold text-ink/75">
             Bihar&apos;s mashahur peda from the Ara–Patna highway — pure khoya, hand-shaped daily, delivered fresh across Bihar.
           </p>
+          <InstallApp className="mt-6 max-w-xs" />
         </Reveal>
 
         <Reveal delay={120}>

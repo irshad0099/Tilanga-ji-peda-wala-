@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentCustomer } from "@/lib/session.server";
 import { ordersForCustomer } from "@/lib/db/customers.server";
+import { reviewedOrderIds } from "@/lib/db/reviews.server";
 import { getMenuProducts } from "@/lib/db/products.server";
 import { orderStages, paymentStatusLabels } from "@/lib/orders";
 import { expectedDelivery } from "@/lib/eta";
@@ -11,6 +12,7 @@ import ProductCard from "@/components/ProductCard";
 import LogoutButton from "@/components/account/LogoutButton";
 import EmailForm from "@/components/account/EmailForm";
 import PushOptIn from "@/components/account/PushOptIn";
+import InstallApp from "@/components/InstallApp";
 
 export const metadata = {
   title: "Mere Orders",
@@ -29,7 +31,7 @@ const STATUS_STYLE = {
 const when = (iso) =>
   new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
 
-function OrderCard({ order }) {
+function OrderCard({ order, reviewed }) {
   const eta = expectedDelivery(order);
   const stage = orderStages.indexOf(order.status);
   const failed = order.paymentStatus === "failed";
@@ -103,6 +105,14 @@ function OrderCard({ order }) {
               Courier tracking →
             </a>
           )}
+          {order.status === "Delivered" && (
+            <Link
+              href={`/review/${order.id}`}
+              className={reviewed ? "rounded-lg border-2 border-leaf/30 px-4 py-1.5 text-sm font-semibold text-leaf" : "rounded-lg bg-haldi px-4 py-2 text-sm font-bold text-leaf-dark hover:brightness-95"}
+            >
+              {reviewed ? "Aapka review" : "⭐ Review dijiye"}
+            </Link>
+          )}
           {!failed && (
             <Link href={`/invoice/${order.id}`} className="px-2 py-2 text-sm font-semibold text-leaf underline decoration-gold underline-offset-4">
               Invoice
@@ -117,7 +127,7 @@ function OrderCard({ order }) {
 export default async function AccountPage() {
   const customer = await getCurrentCustomer();
   if (!customer) redirect("/login?next=/account");
-  const [orders, products] = await Promise.all([ordersForCustomer(customer._id), getMenuProducts()]);
+  const [orders, products, reviewed] = await Promise.all([ordersForCustomer(customer._id), getMenuProducts(), reviewedOrderIds(customer._id)]);
   const active = orders.filter((o) => !["Delivered", "Cancelled"].includes(o.status) && o.paymentStatus !== "failed");
   const past = orders.filter((o) => !active.includes(o));
   const spent = orders.filter((o) => o.status !== "Cancelled" && ["paid", "cod"].includes(o.paymentStatus)).reduce((s, o) => s + o.total, 0);
@@ -139,6 +149,7 @@ export default async function AccountPage() {
 
       {!customer.email && <EmailForm />}
       <PushOptIn className="mt-6" />
+      <InstallApp className="mt-4" />
 
       <dl className="mt-8 grid grid-cols-3 gap-3 text-center">
         {[
@@ -166,13 +177,13 @@ export default async function AccountPage() {
           {active.length > 0 && (
             <section className="mt-10">
               <h2 className="font-display text-2xl text-leaf">Chal rahe orders</h2>
-              <ul className="mt-4 grid gap-5 md:grid-cols-2">{active.map((o) => <OrderCard key={o.id} order={o} />)}</ul>
+              <ul className="mt-4 grid gap-5 md:grid-cols-2">{active.map((o) => <OrderCard key={o.id} order={o} reviewed={reviewed.has(o.id)} />)}</ul>
             </section>
           )}
           {past.length > 0 && (
             <section className="mt-10">
               <h2 className="font-display text-2xl text-leaf">Purane orders</h2>
-              <ul className="mt-4 grid gap-5 md:grid-cols-2">{past.map((o) => <OrderCard key={o.id} order={o} />)}</ul>
+              <ul className="mt-4 grid gap-5 md:grid-cols-2">{past.map((o) => <OrderCard key={o.id} order={o} reviewed={reviewed.has(o.id)} />)}</ul>
             </section>
           )}
         </>
