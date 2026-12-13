@@ -103,7 +103,7 @@ export default async function ProductPage({ params }) {
           <div id="reviews" className="mt-8 scroll-mt-24">
             <ProductReviews data={reviews} />
           </div>
-          <p className="mt-14 text-center font-display text-2xl font-black text-leaf-dark">Google par log kya kehte hain</p>
+          <p className="mt-14 text-center font-display text-2xl font-black text-leaf-dark">Dukan ke Google reviews</p>
           <div className="mt-6">
             <ReviewsCarousel googleUrl={shop.googleMapsUrl} />
           </div>

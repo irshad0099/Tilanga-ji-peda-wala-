@@ -29,9 +29,9 @@ function ReviewCard({ r, hidden = false }) {
 // Review cards drifting sideways in an endless loop; it pauses while the
 // pointer (or a finger) is on it. The list is rendered twice so the loop is
 // seamless (styles: globals.css, "Reviews"). Stars only show for reviews
-// that carry a real `rating` (see lib/content.js).
+// that carry a real `rating` (see lib/content.js). With no reviews to show
+// it is just the link to the shop's Google reviews.
 export default function ReviewsCarousel({ googleUrl }) {
-  if (!reviews.length) return null;
   // Short lists repeat so one copy is always wider than the screen.
   const row = reviews.length >= 5 ? reviews : [...reviews, ...reviews, ...reviews].slice(0, Math.max(6, reviews.length));
 
@@ -43,12 +43,13 @@ export default function ReviewsCarousel({ googleUrl }) {
           3,100+ reviews on Google
         </p>
         {googleUrl && (
-          <a href={googleUrl} target="_blank" rel="noreferrer" className="text-sm font-bold text-leaf underline decoration-haldi decoration-2 underline-offset-4">
-            Read them all →
+          <a href={googleUrl} target="_blank" rel="noreferrer" className="btn-3d mt-3 inline-flex items-center justify-center rounded-xl bg-leaf px-5 py-2.5 text-sm font-extrabold text-cream hover:bg-leaf-dark">
+            Google par reviews dekhiye →
           </a>
         )}
       </div>
 
+      {reviews.length > 0 && (
       <div className="rv-marquee relative -mx-4 mt-8 overflow-hidden py-4 sm:-mx-6">
         <div className="rv-track flex w-max" style={{ "--rv-duration": `${row.length * 7}s` }}>
           {[0, 1].map((copy) => (
@@ -60,6 +61,7 @@ export default function ReviewsCarousel({ googleUrl }) {
           ))}
         </div>
       </div>
+      )}
     </div>
   );
 }
