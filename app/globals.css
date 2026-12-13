@@ -1768,37 +1768,57 @@ a:hover > .ft-up {
 }
 
 /* ------------------------------------------------------------------------
-   Hero — the product photo breathes, a ghee-gloss sweeps across it, the
-   seal turns, and the order buttons pulse a soft haldi ring.
+   Hero — the seal turns, and the order buttons pulse a soft haldi ring.
    ------------------------------------------------------------------------ */
-.hero-breathe {
-  animation: hero-breathe 9s ease-in-out infinite alternate;
+/* Photo ring (components/product/Gallery.js places the cards). --w is a
+   card's width: as big as fits with the small photos still on screen. Each
+   card is drawn in its own 3D and stacked by z-index, so cards pass in front
+   of each other cleanly instead of cutting through. */
+.ring-wrap {
+  --w: min(68vw, 400px);
+  width: 100%;
 }
 
-@keyframes hero-breathe {
-  from {
-    transform: scale(1);
-  }
-  to {
-    transform: scale(1.06);
+@media (min-width: 1024px) {
+  .ring-wrap {
+    --w: min(31vw, 520px, calc((100vh - 282px) * 0.8));
   }
 }
 
-.hero-sheen {
+.photo-ring {
+  position: relative;
+  isolation: isolate;
+  height: calc(var(--w) * 1.25);
+  perspective: 1500px;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.photo-ring:active {
+  cursor: grabbing;
+}
+
+.ring-card {
+  position: absolute;
+  left: calc(50% - var(--w) / 2);
+  top: 0;
+  width: var(--w);
+  height: 100%;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #24391a;
+  box-shadow: 0 24px 44px -20px rgba(0, 0, 0, 0.65);
+  will-change: transform;
+}
+
+.ring-fog {
   position: absolute;
   inset: 0;
+  background: #14240b;
+  opacity: 0;
+  will-change: opacity;
   pointer-events: none;
-  background: linear-gradient(115deg, transparent 38%, rgba(255, 236, 170, 0.5) 48%, rgba(255, 255, 255, 0.65) 50%, transparent 60%);
-  transform: translateX(-120%);
-  animation: hero-sheen 5.5s ease-in-out 1.2s infinite;
-  mix-blend-mode: soft-light;
-}
-
-@keyframes hero-sheen {
-  45%,
-  100% {
-    transform: translateX(120%);
-  }
 }
 
 @keyframes hero-spin {

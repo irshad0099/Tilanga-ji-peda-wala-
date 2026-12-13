@@ -54,8 +54,8 @@ export default function CartDrawer() {
         aria-label="Your cart"
         aria-hidden={!drawerOpen}
         inert={!drawerOpen}
-        className={`fixed inset-y-0 right-0 z-[61] flex w-[92%] max-w-md flex-col bg-cream shadow-[-20px_0_50px_-20px_rgba(0,0,0,0.45)] transition-transform duration-[400ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] ${
-          drawerOpen ? "translate-x-0" : "translate-x-full"
+        className={`fixed inset-y-0 right-0 z-[61] flex w-[92%] max-w-md flex-col bg-cream transition-transform duration-[400ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] ${
+          drawerOpen ? "translate-x-0 shadow-[-20px_0_50px_-20px_rgba(0,0,0,0.45)]" : "translate-x-full"
         }`}
       >
         <header className="flex items-center justify-between bg-leaf-dark px-5 py-4 text-cream">
