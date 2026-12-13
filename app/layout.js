@@ -27,22 +27,25 @@ const nunito = Nunito({ subsets: ["latin"], variable: "--font-nunito", display: 
 const hind = Hind({ subsets: ["latin", "devanagari"], weight: ["400", "500", "600", "700"], variable: "--font-hind", display: "swap", preload: false });
 const rozha = Rozha_One({ subsets: ["latin"], weight: "400", variable: "--font-rozha", display: "swap", preload: false });
 
+// People search "tilanga ji ka peda" (Search Console, Dec 2026), so the title
+// says it that way; the brand spelling follows.
+const SITE_TITLE = "Tilanga Ji Ka Peda, Sakaddi: Order Online | Tilangaji";
 const SITE_DESCRIPTION =
-  "Sakaddi ka mashahur peda since 1975 — pure khoya and desi ghee, hand-made daily on the Ara–Patna highway. Order the Classic Khoya Peda online, delivered fresh across Bihar.";
+  "Tilanga Ji ka peda, Sakaddi ka mashahur since 1975. Pure khoya aur desi ghee, roz haath se bana. Online order kariye, poore Bihar mein delivery, COD bhi.";
 
 // metadataBase makes every image/canonical URL absolute — WhatsApp and
 // Facebook need that to show the link preview (app/opengraph-image.jpg).
 export const metadata = {
   metadataBase: new URL("https://tilangaji.com"),
   title: {
-    default: "Tilangaji Peda — Sakaddi ka Mashahur Peda since 1975",
+    default: SITE_TITLE,
     template: "%s | Tilangaji Peda, Sakaddi",
   },
   description: SITE_DESCRIPTION,
-  keywords: ["Sakaddi peda", "Tilanga Ji peda", "Tilangaji", "khoya peda", "desi ghee peda", "Bhojpur peda", "Ara peda", "Bihar sweets online", "peda delivery Bihar"],
+  keywords: ["Tilanga Ji ka peda", "Sakaddi peda", "Tilangaji", "khoya peda", "desi ghee peda", "Bhojpur peda", "Ara peda", "Bihar sweets online", "peda delivery Bihar"],
   alternates: { canonical: "/" },
   openGraph: {
-    title: "Tilangaji Peda — Sakaddi ka Mashahur Peda since 1975",
+    title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     url: "/",
     siteName: "Tilangaji Peda",

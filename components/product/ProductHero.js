@@ -34,10 +34,10 @@ export default function ProductHero({ product, shop, onHome = false }) {
           </nav>
         )}
         {/* On the home page the eyebrow line is part of the H1, so Google reads
-            "Sakaddi ka mashahur … Classic Khoya Peda" as the page title. */}
+            "Tilanga Ji ka peda, Sakaddi … Classic Khoya Peda" as the page title. */}
         <h1 className="font-display text-[28px] font-bold leading-tight text-leaf-dark sm:text-[32px]">
           {onHome && (
-            <span className="mb-2 block font-body text-xs font-extrabold uppercase tracking-[0.16em] text-mustard">Sakaddi ka mashahur · Since 1975</span>
+            <span className="mb-2 block font-body text-xs font-extrabold uppercase tracking-[0.16em] text-mustard">Tilanga Ji ka peda, Sakaddi · Since 1975</span>
           )}
           {product.name}
           {product.weight && <span className="font-semibold"> – {product.weight}</span>}

@@ -13,6 +13,8 @@ const columns = [
     links: [
       { href: "/product/classic-khoya-peda", label: "Classic Khoya Peda" },
       { href: "/menu", label: "Order online" },
+      { href: "/delivery/ara", label: "Ara delivery" },
+      { href: "/delivery/patna", label: "Patna delivery" },
     ],
   },
   {
@@ -20,6 +22,7 @@ const columns = [
     links: [
       { href: "/#story", label: "Our story" },
       { href: "/gallery", label: "Gallery" },
+      { href: "/contact", label: "Contact aur raasta" },
       { href: "/track-order", label: "Track order" },
       { href: "/cart", label: "Cart" },
     ],
