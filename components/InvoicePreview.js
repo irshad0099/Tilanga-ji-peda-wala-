@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import LogoBadge from "@/components/LogoBadge";
 import { useSettings } from "@/lib/useSettings";
 import { formatRupees } from "@/lib/format";
 import { toInvoice, downloadInvoicePdf, preloadInvoicePdf } from "@/lib/invoice";
@@ -60,11 +61,13 @@ export default function InvoicePreview({ order }) {
       <div className="mt-4 overflow-hidden rounded-2xl border border-gold/40 bg-cream">
         {/* header */}
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-gold/30 bg-cream-dark/40 p-6">
-          <div>
-            <p className="font-display text-xl text-mustard">{shop.shortName}</p>
-            <p className="mt-1 text-xs text-ink/70">{shop.legalName}</p>
-            <p className="max-w-[16rem] text-xs text-ink/70">{shop.address}</p>
-            {shop.gstin && <p className="text-xs text-ink/70">GSTIN: {shop.gstin}</p>}
+          <div className="flex items-start gap-4">
+            <LogoBadge size={72} />
+            <div>
+              <p className="max-w-[16rem] font-bold text-leaf">{shop.legalName}</p>
+              <p className="mt-1 max-w-[16rem] text-xs text-ink/70">{shop.address}</p>
+              {shop.gstin && <p className="text-xs text-ink/70">GSTIN: {shop.gstin}</p>}
+            </div>
           </div>
           <div className="text-right text-sm">
             <p className="font-display text-lg text-ink">{inv.type}</p>
