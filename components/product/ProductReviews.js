@@ -2,7 +2,9 @@ import Link from "next/link";
 import ReviewPhotoStrip from "@/components/product/ReviewPhotoStrip";
 import { RATING_WORDS } from "@/lib/reviewPhotos";
 
-// Reviews from customers who bought on the website (verified, approved in admin).
+// Reviews from customers who bought on the website (verified, approved in
+// admin). A team member's review carries a "Tilangaji team" badge and is not
+// part of the rating.
 
 // Reviews are written from "Mere orders" (only delivered orders), so the
 // button sends people there; logged-out visitors land on login first.
@@ -27,7 +29,7 @@ function Stars({ value, className = "" }) {
 const when = (iso) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
 
 export default function ProductReviews({ data }) {
-  if (!data?.count) {
+  if (!data?.list.length) {
     return (
       <div className="mx-auto max-w-2xl rounded-2xl border-2 border-dashed border-gold/50 bg-cream px-6 py-8 text-center">
         <p className="text-3xl">⭐</p>
@@ -41,25 +43,34 @@ export default function ProductReviews({ data }) {
   return (
     <div className="grid gap-8 lg:grid-cols-[18rem_1fr]">
       <div className="h-fit rounded-2xl bg-cream p-6 shadow-[0_16px_30px_-22px_rgba(47,74,29,0.6)] ring-1 ring-gold/30 lg:sticky lg:top-24">
-        <p className="font-display text-5xl font-black text-leaf-dark">
-          {data.avg.toFixed(1)}
-          <span className="text-2xl text-ink/40"> / 5</span>
-        </p>
-        <Stars value={data.avg} className="mt-1 block text-2xl" />
-        <p className="mt-1 text-sm font-semibold text-ink/60">
-          {data.count} verified review{data.count === 1 ? "" : "s"}
-        </p>
-        <ul className="mt-4 space-y-1.5">
-          {[5, 4, 3, 2, 1].map((n, i) => (
-            <li key={n} className="flex items-center gap-2 text-xs font-semibold text-ink/60">
-              <span className="w-6">{n}★</span>
-              <span className="h-2 flex-1 overflow-hidden rounded-full bg-leaf/10">
-                <span className="block h-full rounded-full bg-haldi" style={{ width: `${(data.dist[i] / data.count) * 100}%` }} />
-              </span>
-              <span className="w-6 text-right">{data.dist[i]}</span>
-            </li>
-          ))}
-        </ul>
+        {data.count > 0 ? (
+          <>
+            <p className="font-display text-5xl font-black text-leaf-dark">
+              {data.avg.toFixed(1)}
+              <span className="text-2xl text-ink/40"> / 5</span>
+            </p>
+            <Stars value={data.avg} className="mt-1 block text-2xl" />
+            <p className="mt-1 text-sm font-semibold text-ink/60">
+              {data.count} verified review{data.count === 1 ? "" : "s"}
+            </p>
+            <ul className="mt-4 space-y-1.5">
+              {[5, 4, 3, 2, 1].map((n, i) => (
+                <li key={n} className="flex items-center gap-2 text-xs font-semibold text-ink/60">
+                  <span className="w-6">{n}★</span>
+                  <span className="h-2 flex-1 overflow-hidden rounded-full bg-leaf/10">
+                    <span className="block h-full rounded-full bg-haldi" style={{ width: `${(data.dist[i] / data.count) * 100}%` }} />
+                  </span>
+                  <span className="w-6 text-right">{data.dist[i]}</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <>
+            <p className="font-display text-2xl leading-tight text-leaf-dark">Pehla grahak review aapka ho sakta hai</p>
+            <p className="mt-2 text-sm text-ink/65">Peda mil gaya? Bataiye kaisa laga, photo bhi laga sakte hain.</p>
+          </>
+        )}
         <WriteButton className="mt-5 w-full" />
         <p className="mt-1.5 text-center text-[11px] text-ink/50">Sirf delivered order par</p>
         {data.photos.length > 0 && (
@@ -82,7 +93,11 @@ export default function ProductReviews({ data }) {
             <p className="mt-3 flex flex-wrap items-center gap-x-2 text-xs font-semibold text-ink/55">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-leaf text-[11px] font-black text-cream">{r.name.charAt(0)}</span>
               <span className="text-ink/80">{r.name}</span>
-              <span className="text-leaf">✓ Verified Purchase</span>
+              {r.team ? (
+                <span className="rounded-full bg-haldi/40 px-2 py-0.5 font-bold text-leaf-dark">Tilangaji team</span>
+              ) : (
+                <span className="text-leaf">✓ Verified Purchase</span>
+              )}
               <span>· {when(r.createdAt)}</span>
             </p>
           </li>
