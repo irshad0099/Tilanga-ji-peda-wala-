@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { NextResponse, after } from "next/server";
 import { getDb, isDbConfigured } from "@/lib/mongodb";
-import { pushOrderEvent } from "@/lib/push.server";
+import { adminDeliveredMessage, pushOrderEvent, pushToAdmins } from "@/lib/push.server";
 
 // Shiprocket → us: courier tracking updates (Shiprocket panel → Settings →
 // API → Webhooks). Shiprocket sends our secret in the "x-api-key" header
@@ -12,7 +12,8 @@ import { pushOrderEvent } from "@/lib/push.server";
 //   - the order's tracking (status + scan history) is saved — the admin's
 //     Shipping card and the customer's Track Order page show it;
 //   - "Out for delivery" / "Delivered" also change the order status and send
-//     the customer a push notification (once each);
+//     the customer a push notification (once each); "Delivered" also reminds
+//     the shop's devices to ask for a review on WhatsApp;
 //   - undelivered / RTO / lost / damaged flags the order for the shop to call.
 
 const PROBLEM = /UNDELIVERED|RTO|LOST|DAMAGED|DESTROYED|DISPOSED|CANCEL/;
@@ -79,7 +80,8 @@ export async function POST(req) {
   // Moving again (out for delivery / delivered) clears an earlier problem flag.
   const unset = event && order.shipping?.problem ? { $unset: { "shipping.problem": "" } } : {};
   await orders.updateOne({ _id: order._id }, { $set: set, ...unset, ...(history.length ? { $push: { statusHistory: { $each: history } } } : {}) });
-  if (event) after(() => pushOrderEvent(order._id, event));
+  const justDelivered = event === "delivered" && order.status !== "Delivered";
+  if (event) after(() => Promise.all([pushOrderEvent(order._id, event), justDelivered ? pushToAdmins(adminDeliveredMessage(order)) : null]));
 
   return NextResponse.json({ ok: true });
 }
