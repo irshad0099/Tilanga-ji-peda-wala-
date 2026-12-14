@@ -25,13 +25,14 @@ const columns = [
       { href: "/cart", label: "Cart" },
     ],
   },
-  {
-    title: "Policies",
-    links: [
-      { href: "/privacy", label: "Privacy policy" },
-      { href: "/terms", label: "Terms" },
-    ],
-  },
+];
+
+// The three things a customer does from the footer, as full-size buttons.
+const action = "flex min-h-11 items-center justify-center gap-2 rounded-xl px-2 text-[15px] font-extrabold transition-colors";
+
+const policies = [
+  { href: "/privacy", label: "Privacy policy" },
+  { href: "/terms", label: "Terms" },
 ];
 
 const payApps = [
@@ -40,12 +41,12 @@ const payApps = [
   { src: "/images/payment-icons/paytm.png", alt: "Paytm", w: 26 },
 ];
 
-const heading = "text-[13px] font-extrabold uppercase tracking-[0.14em] text-haldi";
-const link = "group inline-flex items-center text-[15px] font-semibold text-cream/80 transition-colors hover:text-haldi";
+const heading = "text-[14px] font-extrabold uppercase tracking-[0.14em] text-haldi";
+const link = "group inline-flex items-center py-1 text-[16px] font-semibold text-cream/90 transition-colors hover:text-haldi";
 
 function Icon({ children }) {
   return (
-    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-haldi/40 bg-haldi/10 text-haldi">
+    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-haldi/15 text-haldi">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         {children}
       </svg>
@@ -61,134 +62,95 @@ function WhatsAppIcon() {
   );
 }
 
-/** Gold mandala, faint, behind the footer. */
-function Mandala({ className }) {
-  const petals = (n, d) => Array.from({ length: n }, (_, i) => <path key={i} d={d} transform={`rotate(${(i * 360) / n})`} />);
+/** "Tilanga Ji" once, large and in outline. Behind the footer text on computers, on its own line below it on phones. */
+function Watermark({ className = "" }) {
   return (
-    <svg viewBox="-200 -200 400 400" fill="none" stroke="#E9C35A" strokeWidth="1.2" className={`absolute ${className}`}>
-      <circle r="197" />
-      <circle r="190" />
-      <circle r="140" />
-      <circle r="90" />
-      {petals(32, "M0-141C12-155 12-173 0-189C-12-173-12-155 0-141Z")}
-      {petals(20, "M0-92C17-106 17-123 0-138C-17-123-17-106 0-92Z")}
-      {petals(12, "M0-30C18-50 18-70 0-88C-18-70-18-50 0-30Z")}
+    <svg aria-hidden="true" viewBox="0 0 1200 262" className={`pointer-events-none block w-full select-none ${className}`}>
+      <defs>
+        <linearGradient id="ft-name" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#F3D774" stopOpacity="0.75" />
+          <stop offset="1" stopColor="#EBC64C" stopOpacity="0.2" />
+        </linearGradient>
+      </defs>
+      <text x="600" y="200" textAnchor="middle" style={{ fontFamily: "var(--font-story)", fontSize: 258 }} fill="#EBC64C" fillOpacity="0.035" stroke="url(#ft-name)" strokeWidth="2">
+        Tilanga Ji
+      </text>
     </svg>
   );
 }
 
-/** One side of the laurel around the visitor total. */
-function Laurel({ flip = false }) {
-  return (
-    <svg width="34" height="76" viewBox="0 0 34 76" fill="#E9C35A" style={flip ? { transform: "scaleX(-1)" } : undefined} className="shrink-0" aria-hidden="true">
-      <path d="M31 73C12 62 5 38 18 6" fill="none" stroke="#E9C35A" strokeWidth="1.6" strokeLinecap="round" />
-      {[[24, 67, 28], [15, 57, 48], [10, 45, 68], [9, 32, 88], [12, 19, 108], [19, 7, 130]].map(([x, y, r]) => (
-        <g key={y} transform={`translate(${x} ${y}) rotate(${r})`}>
-          <path d="M0 0C-4-5-13-5-17 0C-13 4-4 4 0 0Z" transform="rotate(8)" />
-          <path d="M1 0C4-5 11-5 14-1C11 3 5 4 1 0Z" transform="rotate(-28)" opacity=".75" />
-        </g>
-      ))}
-    </svg>
-  );
-}
-
-// Footer on every page: a gold WhatsApp invitation with the peda box standing
-// out of it, then links and contact details on dark green, the visitor total
-// in a laurel, the payment options and the copyright line.
+// Footer on every page, kept short: a slim gold WhatsApp strip, links and
+// contact details on dark green with the name once behind them, then one row
+// with the visitor total and payment options, and the copyright line.
 export default async function Footer() {
   const [{ shop, phones, whatsapp }, visitors] = await Promise.all([getSettings(), getVisitorTotal()]);
   const whatsappLink = `https://wa.me/${whatsapp.number}`;
   return (
-    <footer className="relative mt-5 bg-[linear-gradient(180deg,#33521f_0%,#23390f_45%,#16250b_100%)] text-cream">
-      {/* Scalloped edge, like the border on the peda box. */}
-      <svg aria-hidden="true" width="100%" height="20" className="absolute inset-x-0 -top-[19px] block">
-        <defs>
-          <pattern id="ft-scallop" width="44" height="20" patternUnits="userSpaceOnUse">
-            <path d="M0 21V17A22 15 0 0 1 44 17V21Z" fill="#33521f" />
-            <path d="M0 17A22 15 0 0 1 44 17" fill="none" stroke="#EBC64C" strokeWidth="2.5" />
-          </pattern>
-        </defs>
-        <rect width="100%" height="20" fill="url(#ft-scallop)" />
-      </svg>
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        <Mandala className="-left-64 top-40 w-[620px] opacity-[0.13]" />
-        <Mandala className="-right-64 bottom-0 w-[620px] opacity-[0.13]" />
+    <footer className="relative mt-10 bg-[radial-gradient(70%_90%_at_50%_0%,#34551f_0%,transparent_75%),linear-gradient(180deg,#243b14_0%,#16250b_100%)] text-cream">
+      <div className="bg-[linear-gradient(100deg,#f8e08d_0%,#ebc64c_50%,#dba934_100%)] text-leaf-dark">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3.5 sm:px-6 sm:py-5">
+          <p className="flex flex-col lg:flex-row lg:items-baseline lg:gap-4">
+            <span className="font-story text-[17px] leading-tight sm:text-[28px]">Tilanga Ji parivaar se judiye</span>
+            <span className="hidden text-[15px] font-bold text-leaf-dark/85 sm:block">Offers, new batches and festival boxes on WhatsApp.</span>
+          </p>
+          <a
+            href={`${whatsappLink}?text=${encodeURIComponent("Hi! Please add me to Tilanga Ji updates.")}`}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Join on WhatsApp"
+            className="inline-flex shrink-0 items-center gap-2 rounded-full bg-leaf-dark px-4 py-2.5 text-[15px] font-extrabold text-cream transition-colors hover:bg-[#1f3312] sm:px-5"
+          >
+            <WhatsAppIcon />
+            <span>Join<span className="hidden sm:inline"> on WhatsApp</span></span>
+          </a>
+        </div>
       </div>
 
-      <div className="relative mx-auto max-w-7xl px-5 sm:px-6">
-        <div className="pt-28 sm:pt-16">
-          <div className="relative rounded-3xl bg-[linear-gradient(115deg,#f8e08d_0%,#ebc64c_45%,#d9a52f_100%)] px-6 pb-7 pt-28 text-center text-leaf-dark shadow-[0_24px_50px_-20px_rgba(0,0,0,0.6)] sm:py-9 sm:pl-[290px] sm:pr-8 sm:text-left lg:flex lg:items-center lg:justify-between lg:gap-8 lg:pl-[330px] lg:pr-10">
-            <Image
-              src="/images/peda/box-cutout.webp"
-              alt="Tilangaji Classic Khoya Peda box"
-              width={760}
-              height={741}
-              sizes="290px"
-              className="absolute -top-20 left-1/2 w-[190px] -translate-x-1/2 drop-shadow-[0_16px_16px_rgba(60,30,0,0.45)] sm:-bottom-4 sm:left-6 sm:top-auto sm:w-[245px] sm:translate-x-0 lg:left-8 lg:w-[270px]"
-            />
-            <div>
-              <p className="font-story text-[28px] leading-tight sm:text-[32px] lg:text-[36px]">Tilanga Ji parivaar se judiye</p>
-              <p className="mt-1.5 text-[15px] font-bold text-leaf-dark/85">Offers, new batches and festival boxes, straight on WhatsApp.</p>
-            </div>
-            <a
-              href={`${whatsappLink}?text=${encodeURIComponent("Hi! Please add me to Tilanga Ji updates.")}`}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-5 inline-flex shrink-0 items-center gap-2.5 rounded-xl bg-leaf-dark px-6 py-3.5 text-[15px] font-extrabold text-cream shadow-lg transition hover:-translate-y-0.5 hover:bg-[#1f3312] lg:mt-0"
-            >
-              <WhatsAppIcon />
-              Join on WhatsApp
-            </a>
-          </div>
-        </div>
-
-        <div className="grid gap-x-12 gap-y-10 pb-11 pt-12 lg:grid-cols-[1.1fr_1.45fr_1.25fr]">
-          <div>
+      <div className="relative mx-auto flex max-w-7xl flex-col px-5 sm:px-6">
+        <Watermark className="order-last opacity-40 lg:absolute lg:inset-0 lg:h-full lg:opacity-[0.13]" />
+        <div className="relative grid grid-cols-2 gap-x-6 gap-y-8 py-9 sm:grid-cols-[1fr_1fr_1.8fr] lg:grid-cols-[1.4fr_0.8fr_0.9fr_1.6fr] lg:py-12 lg:gap-x-10">
+          <div className="col-span-full flex flex-wrap items-center gap-x-4 gap-y-3 lg:col-span-1 lg:block">
             <div className="flex items-center gap-4">
-              <Link href="/" aria-label="Tilangaji home" className="shrink-0 rounded-2xl border-2 border-haldi bg-cream px-3 py-2 shadow-lg">
-                <Image src="/images/brand/logo-tilangaji.png" alt="Tilangaji Desi Ghee Peda" width={160} height={143} className="h-[84px] w-auto" />
+              <Link href="/" aria-label="Tilangaji home" className="shrink-0 rounded-xl border-2 border-haldi bg-cream px-2 py-1.5">
+                <Image src="/images/brand/logo-tilangaji.png" alt="Tilangaji Desi Ghee Peda" width={160} height={143} className="h-[76px] w-auto" />
               </Link>
               <p className="font-story text-[22px] leading-snug text-haldi">
                 Mashahur Peda
-                <span className="mt-1 block font-body text-[13px] font-extrabold uppercase tracking-[0.14em] text-cream/75">Since 1975</span>
+                <span className="block font-body text-[13px] font-extrabold uppercase tracking-[0.14em] text-cream/75">Since 1975</span>
               </p>
             </div>
-            <p className="mt-5 max-w-sm text-[15px] font-medium leading-relaxed text-cream/80">
-              Bihar&apos;s mashahur peda from the Ara–Patna highway. Pure khoya, hand-shaped daily, delivered fresh across Bihar.
+            <p className="hidden max-w-xs text-[16px] font-medium leading-relaxed text-cream/90 lg:mt-5 lg:block">
+              Pure khoya, hand-shaped daily, delivered fresh across Bihar.
             </p>
-            <InstallApp className="mt-6 max-w-sm !bg-cream text-ink" />
+            <InstallApp pill className="sm:ml-auto lg:ml-0 lg:mt-5" />
           </div>
 
-          <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3">
-            {columns.map((c) => (
-              <div key={c.title}>
-                <p className={heading}>{c.title}</p>
-                <span aria-hidden="true" className="mt-2 block h-[3px] w-8 rounded-full bg-haldi" />
-                <ul className="mt-4 space-y-3">
-                  {c.links.map((l) => (
-                    <li key={l.href}>
-                      <Link href={l.href} className={link}>
-                        <span className="transition-transform group-hover:translate-x-1">{l.label}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </nav>
+          {columns.map((c) => (
+            <nav key={c.title} aria-label={c.title}>
+              <p className={heading}>{c.title}</p>
+              <span aria-hidden="true" className="mt-2 block h-[3px] w-8 rounded-full bg-haldi" />
+              <ul className="mt-3 space-y-1">
+                {c.links.map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href} className={link}>
+                      <span className="transition-transform group-hover:translate-x-1">{l.label}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
 
-          <div className="h-fit rounded-2xl border border-haldi/35 bg-black/20 p-5 sm:p-6">
+          <div className="col-span-full sm:col-span-1">
             <p className={heading}>Visit or call us</p>
-            <ul className="mt-4 space-y-4 text-[15px] font-semibold text-cream/85">
+            <span aria-hidden="true" className="mt-2 block h-[3px] w-8 rounded-full bg-haldi" />
+            <ul className="mt-4 space-y-3 text-[16px] font-semibold text-cream/90">
               <li className="flex gap-3">
                 <Icon>
                   <path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z" />
                   <circle cx="12" cy="10" r="2.5" />
                 </Icon>
-                <span>
-                  <span className="block font-extrabold text-cream">{shop.legalName}</span>
-                  {shop.address}
-                </span>
+                <span>{shop.address}</span>
               </li>
               {shop.hours && (
                 <li className="flex items-center gap-3">
@@ -211,60 +173,40 @@ export default async function Footer() {
                   ))}
                 </span>
               </li>
-              <li className="flex items-center gap-3">
-                <Icon>
-                  <path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z" />
-                </Icon>
-                <a href={whatsappLink} target="_blank" rel="noreferrer" className="transition-colors hover:text-haldi">
-                  WhatsApp the shop
-                </a>
-              </li>
             </ul>
-            {(shop.gstin || fssaiLicence) && (
-              <p className="mt-5 border-t border-cream/15 pt-4 text-[13px] font-medium leading-relaxed text-cream/70">
-                {shop.gstin && <span className="block">GST: {shop.gstin}</span>}
-                {fssaiLicence && <span className="block">FSSAI Lic. No.: {fssaiLicence}</span>}
-              </p>
-            )}
+            <div className="mt-5 grid grid-cols-3 gap-2">
+              <a href={`tel:${(phones[0] || "").replace(/[^\d+]/g, "")}`} className={`${action} bg-haldi text-leaf-dark hover:bg-[#f8e08d]`}>
+                Call
+              </a>
+              <a href={whatsappLink} target="_blank" rel="noreferrer" className={`${action} bg-cream text-leaf-dark hover:bg-white`}>
+                WhatsApp
+              </a>
+              <a href={shop.googleMapsUrl || "/contact"} target="_blank" rel="noreferrer" className={`${action} border border-haldi/60 bg-leaf-dark text-haldi hover:bg-haldi hover:text-leaf-dark`}>
+                Directions
+              </a>
+            </div>
           </div>
         </div>
 
-        {visitors > 0 && (
-          <div className="flex items-center gap-5">
-            <span aria-hidden="true" className="h-px flex-1 bg-gradient-to-r from-transparent to-haldi/60" />
-            <div className="flex items-center gap-3">
-              <Laurel />
-              <div className="text-center">
-                <span className="sr-only">{visitors.toLocaleString("en-IN")} website visitors</span>
-                <p aria-hidden="true" className="flex items-end justify-center gap-1.5">
-                  {[...visitors.toLocaleString("en-IN")].map((ch, i) =>
-                    ch === "," ? (
-                      <span key={i} className="text-2xl font-black text-haldi">,</span>
-                    ) : (
-                      <span key={i} className="flex h-12 w-9 items-center justify-center rounded-lg bg-[linear-gradient(180deg,#fbe9a6_0%,#f1d268_49%,#dcae38_51%,#ebc64c_100%)] text-[30px] font-black text-leaf-dark shadow-[0_5px_10px_rgba(0,0,0,0.4)]">
-                        {ch}
-                      </span>
-                    )
-                  )}
-                </p>
-                <p aria-hidden="true" className="mt-2 text-[13px] font-extrabold uppercase tracking-[0.14em] text-cream">Website visitors</p>
-              </div>
-              <Laurel flip />
-            </div>
-            <span aria-hidden="true" className="h-px flex-1 bg-gradient-to-l from-transparent to-haldi/60" />
-          </div>
-        )}
-
-        <div className="flex flex-col items-center gap-3 pb-9 pt-7 sm:flex-row sm:justify-center sm:gap-4">
-          <p className="text-[13px] font-bold text-cream/75">Secure payment</p>
-          <ul className="flex flex-wrap justify-center gap-2">
+        <div className="relative flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-t border-haldi/25 py-5 lg:max-[1439px]:pr-20">
+          {visitors > 0 && (
+            <p className="inline-flex items-center gap-2 rounded-full border border-haldi/40 bg-black/20 px-4 py-1.5 text-[14px] font-bold text-cream/90">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-haldi" aria-hidden="true">
+                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              <span className="text-[18px] font-black leading-none text-haldi">{visitors.toLocaleString("en-IN")}</span>
+              website visitors
+            </p>
+          )}
+          <ul aria-label="Secure payment" className="flex flex-wrap gap-2">
             {payApps.map((p) => (
-              <li key={p.alt} className="flex h-9 items-center rounded-lg bg-cream px-2.5 sm:px-3">
+              <li key={p.alt} className="flex h-9 items-center rounded-lg bg-cream px-2.5">
                 <Image src={p.src} alt={p.alt} width={p.w} height={20} style={{ height: 18, width: "auto" }} />
               </li>
             ))}
             {["UPI", "Cards", "COD"].map((t) => (
-              <li key={t} className="flex h-9 items-center rounded-lg bg-cream px-2.5 text-[13px] font-extrabold text-leaf-dark sm:px-3">
+              <li key={t} className="flex h-9 items-center rounded-lg bg-cream px-2.5 text-[13px] font-extrabold text-leaf-dark">
                 {t}
               </li>
             ))}
@@ -274,15 +216,18 @@ export default async function Footer() {
 
       {/* Room on the right for the round WhatsApp button, and below on phones
           and tablets for the sticky order bar. */}
-      <div className="relative border-t border-haldi/25 bg-black/30">
-        <div className="mx-auto flex max-w-7xl flex-col gap-2 pb-24 pl-5 pr-24 pt-5 text-[13px] font-semibold text-cream/75 sm:flex-row sm:items-center sm:justify-between sm:pl-6 lg:pb-5">
-          <span>
-            © {new Date().getFullYear()} {shop.legalName}. All rights reserved.
+      <div className="relative bg-black/30">
+        <div className="mx-auto flex max-w-7xl flex-wrap gap-x-5 gap-y-1.5 pb-24 pl-5 pr-24 pt-3.5 text-[13px] font-semibold text-cream/75 sm:pl-6 lg:pb-3.5">
+          <span className="lg:mr-auto">
+            © {new Date().getFullYear()} {shop.legalName}
           </span>
-          <span>Made in Sakaddi, Bihar</span>
-          <a href="#" className="w-fit transition-colors hover:text-haldi">
-            Back to top ↑
-          </a>
+          {fssaiLicence && <span>FSSAI Lic. No.: {fssaiLicence}</span>}
+          {shop.gstin && <span>GST: {shop.gstin}</span>}
+          {policies.map((l) => (
+            <Link key={l.href} href={l.href} className="transition-colors hover:text-haldi">
+              {l.label}
+            </Link>
+          ))}
         </div>
       </div>
     </footer>

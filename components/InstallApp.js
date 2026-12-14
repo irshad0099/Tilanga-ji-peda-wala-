@@ -42,7 +42,7 @@ function detect() {
   return "none";
 }
 
-export default function InstallApp({ className = "", compact = false }) {
+export default function InstallApp({ className = "", compact = false, pill = false }) {
   const [state, setState] = useState("none");
   const [showSteps, setShowSteps] = useState(false);
 
@@ -65,6 +65,30 @@ export default function InstallApp({ className = "", compact = false }) {
   }
 
   if (state === "none" || state === "installed") return null;
+
+  // One small button (used in the footer).
+  if (pill) {
+    return (
+      <div className={className}>
+        <button
+          type="button"
+          onClick={state === "prompt" ? install : () => setShowSteps((v) => !v)}
+          aria-expanded={state === "ios" ? showSteps : undefined}
+          className="inline-flex items-center gap-2 rounded-full border border-haldi/60 bg-haldi/10 px-5 py-2.5 text-[15px] font-extrabold text-haldi transition-colors hover:bg-haldi hover:text-leaf-dark"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+            <path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14" />
+          </svg>
+          App install kariye
+        </button>
+        {state === "ios" && showSteps && (
+          <p className="mt-2 text-[13px] font-semibold leading-relaxed text-cream/80">
+            Neeche <b>Share</b> button dabaiye, phir <b>Add to Home Screen</b> aur <b>Add</b>.
+          </p>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className={`rounded-2xl border border-gold/50 bg-white/70 p-4 text-left shadow-sm ${className}`}>
