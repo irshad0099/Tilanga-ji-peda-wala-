@@ -60,7 +60,7 @@ export default async function PrivacyPage() {
               <strong>Messages</strong> you send us on WhatsApp or by phone.
             </li>
           </ul>
-          <p>We do not use third-party advertising or analytics trackers on this website. Visit counts stay with us and are deleted after 6 months.</p>
+          <p>We do not use third-party advertising or analytics trackers on this website. Visit records stay with us and are deleted after 6 months; after that we keep only the total number of visitors, shown at the bottom of the website.</p>
         </Section>
 
         <Section title="How we use it">

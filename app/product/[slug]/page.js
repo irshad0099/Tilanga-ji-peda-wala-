@@ -137,11 +137,11 @@ export default async function ProductPage({ params }) {
           <Reveal>
             <SectionHeading>Certifications &amp; trust marks</SectionHeading>
           </Reveal>
-          <Reveal delay={100} className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <Reveal delay={100} className="mt-8 flex flex-wrap justify-center gap-4">
             {fssaiLicence && (
-              <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-olive/30 bg-cream p-4 text-center">
-                <span className="font-display text-xl font-extrabold text-leaf">FSSAI</span>
-                <span className="mt-1 font-mono text-xs text-ink/70">Lic. {fssaiLicence}</span>
+              <div className="flex w-64 flex-col items-center justify-center rounded-2xl border-2 border-olive/30 bg-cream p-5 text-center">
+                <span className="font-display text-xl font-extrabold text-leaf">FSSAI licensed</span>
+                <span className="mt-1 text-[15px] font-bold text-ink/75">Lic. No. {fssaiLicence}</span>
               </div>
             )}
             {certifications.map((c) => (

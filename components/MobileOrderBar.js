@@ -50,7 +50,6 @@ export default function MobileOrderBar() {
 
   return (
     <>
-      {show && <div aria-hidden className="h-[76px] sm:hidden" />}
       {product && !hidden && (
         <div
           className={`fixed inset-x-3 bottom-3 z-40 flex items-center gap-3 rounded-2xl bg-leaf py-2 pl-2 pr-2 shadow-[0_10px_30px_rgba(40,61,16,0.45)] transition-all duration-300 sm:hidden ${

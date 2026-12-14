@@ -8,7 +8,6 @@ const icons = {
   ),
   hand: <path d="M24 40V27a2.5 2.5 0 0 1 5 0v6m0-9a2.5 2.5 0 0 1 5 0v9m0-7a2.5 2.5 0 0 1 5 0v7m0-4a2.5 2.5 0 0 1 5 0v6c0 6-4 10-10 10h-2c-4 0-6-2-8-5l-4-6a2.4 2.4 0 0 1 4-2.6l2 2.6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />,
   khoya: <path d="M32 18c5 6 9 10.5 9 16a9 9 0 1 1-18 0c0-5.5 4-10 9-16z" fill="none" stroke="currentColor" strokeWidth="2.2" />,
-  packing: <path d="M20 26l12-6 12 6v12l-12 6-12-6zM20 26l12 6 12-6M32 32v12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />,
   fssai: <path d="M32 18l11 4v8c0 7-5 12-11 14-6-2-11-7-11-14v-8zM27 31l4 4 7-8" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" />,
 };
 
@@ -51,7 +50,7 @@ export default function TrustBadges() {
             <span className="-mt-1 rounded-full bg-leaf px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-cream sm:text-[11px]">
               {b.label}
             </span>
-            {b.id === "fssai" && <span className="mt-1 font-mono text-[9px] text-ink/55 sm:text-[10px]">{fssaiLicence}</span>}
+            {b.id === "fssai" && <span className="mt-1 whitespace-nowrap text-[11px] font-bold text-ink/75 sm:text-xs">{fssaiLicence}</span>}
           </li>
         );
       })}
