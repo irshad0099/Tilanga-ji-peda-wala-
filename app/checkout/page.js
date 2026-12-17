@@ -374,9 +374,6 @@ export default function CheckoutPage() {
                 body={
                   <p className="text-sm text-ink/65">
                     Pay {formatRupees(full)} in cash when the box reaches you.
-                    {payments.online && offOnline > 0 && (
-                      <span className="mt-1 block text-xs text-ink/55">Online pay karne par {formatRupees(offOnline)} kam lagega.</span>
-                    )}
                   </p>
                 }
               />
@@ -394,6 +391,23 @@ export default function CheckoutPage() {
             />
           ) : (
             <div>
+              {method === "cod" && payments.online && offOnline > 0 && (
+                <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md border-2 border-leaf/30 bg-leaf/10 px-4 py-3">
+                  <p className="min-w-0 flex-1 basis-48 text-[15px] font-bold text-leaf-dark">
+                    Online pay karein, {formatRupees(offOnline)} bachaiye
+                    <span className="block text-xs font-semibold text-ink/60">
+                      Cash on Delivery: {formatRupees(full)} · Online: {formatRupees(full - offOnline)}
+                    </span>
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setPayment("online")}
+                    className="shrink-0 rounded-md bg-leaf px-4 py-2 text-sm font-bold text-cream hover:bg-leaf-dark"
+                  >
+                    Online pay chuniye
+                  </button>
+                </div>
+              )}
               {formError && (
                 <p className="mb-4 rounded-md border border-mustard/40 bg-mustard/5 px-4 py-3 text-sm text-mustard">{formError}</p>
               )}
