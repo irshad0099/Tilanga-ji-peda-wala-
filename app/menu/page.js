@@ -1,7 +1,10 @@
-import { Suspense } from "react";
-import Image from "next/image";
-import MenuGrid from "@/components/MenuGrid";
+import Link from "next/link";
+import MenuCounter from "@/components/menu/MenuCounter";
 import { getMenuProducts } from "@/lib/db/products.server";
+import { getSettings } from "@/lib/db/settings.server";
+import { packsFor } from "@/lib/packs";
+import { formatRupees } from "@/lib/format";
+import { onlineDiscountLabel } from "@/lib/pricing";
 
 export const metadata = {
   title: "Order Peda Online",
@@ -9,46 +12,37 @@ export const metadata = {
   alternates: { canonical: "/menu" },
 };
 
+// The menu is an order counter: each product we deliver with its pack
+// sizes, price and buttons, so ordering takes one tap from here. The
+// header's search lands here with ?q=.
 export default async function MenuPage({ searchParams }) {
-  const [products, params] = await Promise.all([getMenuProducts(), searchParams]);
+  const [products, settings, params] = await Promise.all([getMenuProducts(), getSettings(), searchParams]);
+  const q = String(params?.q || "").trim().toLowerCase();
+  const matches = q ? products.filter((p) => `${p.name} ${p.hindiName || ""} ${p.category}`.toLowerCase().includes(q)) : products;
+  const shown = matches.length ? matches : products;
+
+  const { retail } = settings;
+  const off = onlineDiscountLabel(retail);
+  const facts = [
+    retail.freeShippingAbove > 0 &&
+      `${formatRupees(retail.freeShippingAbove)} se upar delivery free, usse kam par ${formatRupees(retail.flatShippingFee)}`,
+    off && `Online payment par ${off}`,
+    "Cash on delivery bhi milta hai",
+    "Abhi delivery sirf Bihar mein",
+  ].filter(Boolean);
 
   return (
-    <div>
-      {/* Banner */}
-      <section className="relative overflow-hidden bg-leaf-dark">
-        <Image
-          src="/images/peda/brass-tray-dark.jpg"
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className="animate-[kenburns_18s_ease-in-out_infinite_alternate] object-cover opacity-55"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-leaf-dark via-leaf-dark/80 to-transparent" />
-        <div className="relative mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-24">
-          <p className="font-display text-2xl font-bold text-haldi sm:text-3xl">
-            Har dibbe mein <span className="italic">50 saal</span> ki
-          </p>
-          <h1 className="mt-1 font-display text-5xl font-black leading-[1.05] text-cream sm:text-7xl">
-            Mithas &amp;
-            <br />
-            Parampara
-          </h1>
-          <span className="mt-5 block h-1 w-56 border-b-[3px] border-dotted border-haldi" />
-        </div>
-      </section>
-
-      <div className="mx-auto max-w-7xl px-4 pb-20 pt-12 sm:px-6">
-        <h2 className="text-center font-display text-4xl font-black text-ink sm:text-5xl">All Products</h2>
-        <p className="mx-auto mt-3 max-w-xl text-center text-[15px] text-ink/70">
-          Our <span className="font-bold text-leaf">Classic Khoya Peda</span>, packed fresh at the shop in
-          Sakaddi and delivered across Bihar.
+    <div className="mx-auto max-w-6xl px-4 pb-20 pt-8 sm:px-6 sm:pt-12">
+      {q && !matches.length && (
+        <p className="mb-8 rounded-2xl bg-butter px-4 py-3 text-[15px] font-semibold text-ink/80">
+          &ldquo;{params.q}&rdquo; abhi online nahi milta. Ghar tak hum yeh peda bhejte hain; baaki mithai ke liye{" "}
+          <Link href="/contact" className="font-bold text-leaf underline underline-offset-4">dukaan par aaiye</Link>.
         </p>
-        <div className="mt-10">
-          <Suspense>
-            <MenuGrid key={JSON.stringify(params)} products={products} />
-          </Suspense>
-        </div>
+      )}
+      <div className="space-y-20">
+        {shown.map((product, i) => (
+          <MenuCounter key={product.slug} product={product} packs={packsFor(product)} facts={facts} priority={i === 0} />
+        ))}
       </div>
     </div>
   );

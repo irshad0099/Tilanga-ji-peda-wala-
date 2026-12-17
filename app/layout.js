@@ -25,7 +25,7 @@ export const dynamic = "force-dynamic";
 // globals.css reads these through --font-display / --font-body / --font-story.
 const nunito = Nunito({ subsets: ["latin"], variable: "--font-nunito", display: "swap" });
 const hind = Hind({ subsets: ["latin", "devanagari"], weight: ["400", "500", "600", "700"], variable: "--font-hind", display: "swap", preload: false });
-const rozha = Rozha_One({ subsets: ["latin"], weight: "400", variable: "--font-rozha", display: "swap", preload: false });
+const rozha = Rozha_One({ subsets: ["latin", "devanagari"], weight: "400", variable: "--font-rozha", display: "swap", preload: false });
 
 // People search "tilanga ji ka peda" (Search Console, Dec 2026), so the title
 // says it that way; the brand spelling follows.
