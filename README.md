@@ -13,15 +13,15 @@ champagne-sand / maroon / saffron palette.
 - **Real HD photos** in `public/images/photos/` (Indian-mithai stock
   photography). Swap any file — keep the filename — with the shop's own
   photo and it updates everywhere.
-- **Payments: Razorpay + cash on delivery.** Checkout offers "Pay online"
-  (UPI, cards, netbanking, wallets through Razorpay Checkout) and "Cash on
-  Delivery". The server prices every order from the live menu — the browser
+- **Payments: Razorpay only.** Cash on delivery is switched off; checkout
+  offers "Pay online" (UPI, cards, netbanking, wallets through Razorpay
+  Checkout). The server prices every order from the live menu — the browser
   only sends product slugs and quantities — then creates a matching Razorpay
   order. After payment the signature is verified on the server
   (`/api/checkout/verify`) and the order is marked paid automatically; a
   Razorpay webhook (`/api/razorpay/webhook`) does the same as a backup if the
   customer closes the tab. If a payment fails or is cancelled, the customer
-  can retry or switch that order to COD. See "Set up Razorpay" below.
+  can retry. See "Set up Razorpay" below.
 - **Invoice** — every order gets an on-screen invoice preview and a
   downloadable PDF (`/invoice/<order-id>`, also linked from Track Order).
 - **WhatsApp share** — after placing an order the customer can send the
@@ -140,7 +140,7 @@ Delivered.
 5. **Test** with Test Mode keys — Razorpay's test UPI ID `success@razorpay`
    or test card `4111 1111 1111 1111` — then swap in the Live keys.
 
-Without the keys the checkout simply shows cash on delivery only.
+Without the keys the checkout cannot take orders.
 
 ## Run locally
 

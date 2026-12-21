@@ -27,7 +27,7 @@ export default async function MenuPage({ searchParams }) {
     retail.freeShippingAbove > 0 &&
       `${formatRupees(retail.freeShippingAbove)} se upar delivery free, usse kam par ${formatRupees(retail.flatShippingFee)}`,
     off && `Online payment par ${off}`,
-    "Cash on delivery bhi milta hai",
+    "Sirf online payment: UPI, card, netbanking",
     "Abhi delivery sirf Bihar mein",
   ].filter(Boolean);
 

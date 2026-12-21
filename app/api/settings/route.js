@@ -9,7 +9,7 @@ import { isRazorpayConfigured } from "@/lib/razorpay.server";
 export async function GET() {
   const settings = await getSettings();
   return NextResponse.json({
-    settings: { ...settings, payments: { online: isRazorpayConfigured(), cod: true } },
+    settings: { ...settings, payments: { online: isRazorpayConfigured(), cod: false } },
     dbConfigured: isDbConfigured(),
   });
 }

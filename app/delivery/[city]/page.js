@@ -67,21 +67,18 @@ export default async function DeliveryCityPage({ params }) {
                 <tr>
                   <th className="px-2.5 py-3 sm:px-4">Peda</th>
                   <th className="px-2.5 py-3 sm:px-4">Delivery</th>
-                  <th className="px-2.5 py-3 sm:px-4">Cash on delivery</th>
-                  <th className="px-2.5 py-3 sm:px-4">Online payment</th>
+                  <th className="px-2.5 py-3 sm:px-4">Kul (online payment)</th>
                 </tr>
               </thead>
               <tbody>
                 {packsFor(product).map((pack) => {
-                  const cod = orderTotals(pack.price, retail, "cod");
                   const online = orderTotals(pack.price, retail, "online");
                   return (
                     <tr key={pack.boxes} className="border-t border-gold/30">
                       <th scope="row" className="px-2.5 py-3 sm:px-4 font-bold text-ink">
                         {pack.boxes} × {String(product.weight || "").replace(/\s*box$/i, "")}
                       </th>
-                      <td className="px-2.5 py-3 sm:px-4">{cod.deliveryFee ? rs(cod.deliveryFee) : "Free"}</td>
-                      <td className="px-2.5 py-3 sm:px-4">{rs(cod.total)}</td>
+                      <td className="px-2.5 py-3 sm:px-4">{online.deliveryFee ? rs(online.deliveryFee) : "Free"}</td>
                       <td className="px-2.5 py-3 sm:px-4 font-bold text-leaf">{rs(online.total)}</td>
                     </tr>
                   );

@@ -31,7 +31,7 @@ const rozha = Rozha_One({ subsets: ["latin", "devanagari"], weight: "400", varia
 // says it that way; the brand spelling follows.
 const SITE_TITLE = "Tilanga Ji Ka Peda, Sakaddi: Order Online | Tilangaji";
 const SITE_DESCRIPTION =
-  "Tilanga Ji ka peda, Sakaddi ka mashahur since 1975. Pure khoya aur desi ghee, roz haath se bana. Online order kariye, poore Bihar mein delivery, COD bhi.";
+  "Tilanga Ji ka peda, Sakaddi ka mashahur since 1975. Pure khoya aur desi ghee, roz haath se bana. Online order kariye, poore Bihar mein delivery, UPI ya card se payment.";
 
 // metadataBase makes every image/canonical URL absolute — WhatsApp and
 // Facebook need that to show the link preview (app/opengraph-image.jpg).

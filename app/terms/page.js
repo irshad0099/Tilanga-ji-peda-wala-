@@ -44,7 +44,7 @@ export default async function TermsPage() {
 
         <Section title="Orders">
           <p>
-            An order is confirmed once payment is received or, for cash on delivery, once it is placed successfully. You
+            An order is confirmed once payment is received. You
             will see an order ID on screen; please keep it to track your order.
           </p>
           <p>
@@ -66,8 +66,8 @@ export default async function TermsPage() {
             before you pay. Prices may change without notice; the price shown at checkout is what you pay.
           </p>
           <p>
-            Online payments (UPI, cards, netbanking and wallets) are processed securely by Razorpay. You can also choose
-            cash on delivery and pay when the box arrives.
+            Online payments (UPI, cards, netbanking and wallets) are processed securely by Razorpay. Cash on delivery is not
+            available.
           </p>
         </Section>
 
@@ -79,7 +79,7 @@ export default async function TermsPage() {
           </p>
           <p>
             Please give a complete address and a phone number that will be answered. If a parcel cannot be delivered
-            because the address is wrong, nobody is available, or a cash-on-delivery order is refused, it cannot be
+            because the address is wrong, or nobody is available, it cannot be
             re-sent or refunded, as the pedas will not stay fresh.
           </p>
         </Section>

@@ -131,7 +131,7 @@ export default function BuyBox({ product, packs, badges }) {
         Abhi order karein · {formatRupees(pack.price * qty)}
       </button>
       <p className="mt-3 text-center text-[13px] font-semibold text-ink">
-        Since 1975 | Secure checkout | UPI, cards or cash on delivery
+        Since 1975 | Secure checkout | UPI, cards or netbanking
       </p>
 
       <div className="mt-6">

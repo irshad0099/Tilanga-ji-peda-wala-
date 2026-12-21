@@ -205,7 +205,7 @@ export default async function Footer() {
                 <Image src={p.src} alt={p.alt} width={p.w} height={20} style={{ height: 18, width: "auto" }} />
               </li>
             ))}
-            {["UPI", "Cards", "COD"].map((t) => (
+            {["UPI", "Cards", "Netbanking"].map((t) => (
               <li key={t} className="flex h-9 items-center rounded-lg bg-cream px-2.5 text-[13px] font-extrabold text-leaf-dark">
                 {t}
               </li>

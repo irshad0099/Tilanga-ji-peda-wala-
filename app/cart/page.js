@@ -24,7 +24,7 @@ export default function CartPage() {
     );
   }
 
-  const { deliveryFee, full: total, offOnline } = orderTotals(subtotal, retail, "cod");
+  const { deliveryFee, total, discount } = orderTotals(subtotal, retail, "online");
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
@@ -69,21 +69,22 @@ export default function CartPage() {
         {deliveryFee > 0 && (
           <p className="mt-1 text-xs text-ink/50">Free shipping above {formatRupees(retail.freeShippingAbove)}</p>
         )}
+        {discount > 0 && (
+          <div className="mt-2 flex justify-between text-[15px] text-leaf">
+            <span>Online payment chhoot</span>
+            <span>−{formatRupees(discount)}</span>
+          </div>
+        )}
         <div className="mt-3 flex justify-between border-t border-gold/30 pt-3 text-base font-semibold text-leaf">
           <span>Total</span>
           <span>{formatRupees(total)}</span>
         </div>
-        {offOnline > 0 && (
-          <p className="mt-3 rounded-md bg-leaf/10 px-3 py-2 text-sm text-leaf">
-            🎉 Online pay kariye: <s className="text-ink/45">{formatRupees(total)}</s> <b>{formatRupees(total - offOnline)}</b> — {formatRupees(offOnline)} ki bachat
-          </p>
-        )}
         <Link href="/checkout" className="mt-5 block rounded-md bg-leaf py-3.5 text-center text-[15px] font-semibold text-cream btn-3d">
           Proceed to checkout →
         </Link>
         <div className="mt-4">
           <PaymentLogos height={16} />
-          <p className="mt-2 text-xs text-ink/55">Pay online with Razorpay, or cash on delivery.</p>
+          <p className="mt-2 text-xs text-ink/55">UPI, card, netbanking ya wallet se online pay kariye (Razorpay).</p>
         </div>
       </div>
     </div>

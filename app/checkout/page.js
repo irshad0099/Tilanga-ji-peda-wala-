@@ -47,7 +47,6 @@ export default function CheckoutPage() {
 
   const [form, setForm] = useState({ name: "", phone: "", address: "", pincode: "" });
   const [errors, setErrors] = useState({});
-  const [payment, setPayment] = useState("online");
   const [busy, setBusy] = useState(""); // "" | "placing" | "opening" | "verifying" | "switching"
   const [formError, setFormError] = useState("");
   // An online order that exists on the server but isn't paid yet.
@@ -80,8 +79,8 @@ export default function CheckoutPage() {
     };
   }, []);
 
-  // If Razorpay isn't set up on the server, cash on delivery is the only way.
-  const method = payments.online ? payment : "cod";
+  // Cash on delivery is switched off: every order is paid online.
+  const method = "online";
   const { deliveryFee, discount, offOnline, full, total } = orderTotals(subtotal, retail, method);
   const offLabel = onlineDiscountLabel(retail);
   const estimate = form.pincode.length === 6 ? estimateDelivery(form.pincode) : null;
@@ -211,20 +210,7 @@ export default function CheckoutPage() {
       setFormError(data.error || "Something went wrong. Please try again.");
       return;
     }
-    if (method === "cod") {
-      setBusy("");
-      finish(data.order);
-    } else {
-      await openRazorpay(data);
-    }
-  }
-
-  async function switchToCod() {
-    setBusy("switching");
-    const { ok, data } = await postJson("/api/checkout/cod", { orderId: pending.order.id });
-    setBusy("");
-    if (ok && data.order) finish(data.order);
-    else setPending((p) => ({ ...p, error: data.error || "Couldn't switch to cash on delivery. Please call the shop." }));
+    await openRazorpay(data);
   }
 
   // ---- Order placed ---------------------------------------------------------
@@ -346,9 +332,9 @@ export default function CheckoutPage() {
             <SectionTitle n="2" title="पेमेंट कैसे करेंगे?" sub="Payment method" />
             <fieldset disabled={locked} className="mt-5 space-y-3">
               <PayOption
-                checked={method === "online"}
+                checked
                 disabled={!payments.online}
-                onSelect={() => setPayment("online")}
+                onSelect={() => {}}
                 title="Pay online"
                 badge={payments.online ? (offOnline > 0 ? <OffBadge>{offLabel}</OffBadge> : "Instant confirmation") : "Not available right now"}
                 body={
@@ -367,16 +353,7 @@ export default function CheckoutPage() {
                   </>
                 }
               />
-              <PayOption
-                checked={method === "cod"}
-                onSelect={() => setPayment("cod")}
-                title="Cash on Delivery"
-                body={
-                  <p className="text-sm text-ink/65">
-                    Pay {formatRupees(full)} in cash when the box reaches you.
-                  </p>
-                }
-              />
+              <p className="text-xs text-ink/55">Cash on delivery available nahi hai.</p>
             </fieldset>
           </section>
 
@@ -386,53 +363,36 @@ export default function CheckoutPage() {
               pending={pending}
               busy={busy}
               onRetry={() => openRazorpay(pending)}
-              onCod={switchToCod}
               onEdit={() => setPending(null)}
             />
           ) : (
             <div>
-              {method === "cod" && payments.online && offOnline > 0 && (
-                <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md border-2 border-leaf/30 bg-leaf/10 px-4 py-3">
-                  <p className="min-w-0 flex-1 basis-48 text-[15px] font-bold text-leaf-dark">
-                    Online pay karein, {formatRupees(offOnline)} bachaiye
-                    <span className="block text-xs font-semibold text-ink/60">
-                      Cash on Delivery: {formatRupees(full)} · Online: {formatRupees(full - offOnline)}
-                    </span>
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setPayment("online")}
-                    className="shrink-0 rounded-md bg-leaf px-4 py-2 text-sm font-bold text-cream hover:bg-leaf-dark"
-                  >
-                    Online pay chuniye
-                  </button>
-                </div>
+              {!payments.online && (
+                <p className="mb-4 rounded-md border border-mustard/40 bg-mustard/5 px-4 py-3 text-sm text-mustard">
+                  Online payment abhi nahi chal raha, isliye order nahi ho sakta. Kripya dukaan ko call kariye.
+                </p>
               )}
               {formError && (
                 <p className="mb-4 rounded-md border border-mustard/40 bg-mustard/5 px-4 py-3 text-sm text-mustard">{formError}</p>
               )}
               <button
                 type="submit"
-                disabled={Boolean(busy) || !hydrated}
+                disabled={Boolean(busy) || !hydrated || !payments.online}
                 className="flex w-full items-center justify-center gap-2 rounded-md bg-leaf px-6 py-4 text-base font-semibold text-cream btn-3d disabled:opacity-70"
               >
                 {busy ? (
                   <>
                     <Spinner /> {busy === "placing" ? "Placing your order…" : "Opening payment…"}
                   </>
-                ) : method === "online" ? (
+                ) : (
                   <>
                     Pay {discount > 0 && <s className="font-normal opacity-60">{formatRupees(full)}</s>} {formatRupees(total)} securely →
                   </>
-                ) : (
-                  <>Place order · {formatRupees(total)}</>
                 )}
               </button>
               <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-ink/55">
                 <LockIcon />
-                {method === "online"
-                  ? "Payment happens on Razorpay's secure page. We never see your card or UPI PIN."
-                  : "No advance needed. Keep the exact amount ready if you can."}
+                Payment happens on Razorpay&apos;s secure page. We never see your card or UPI PIN.
               </p>
             </div>
           )}
@@ -538,7 +498,7 @@ function PayOption({ checked, disabled, onSelect, title, badge, body }) {
   );
 }
 
-function PaymentIncomplete({ pending, busy, onRetry, onCod, onEdit }) {
+function PaymentIncomplete({ pending, busy, onRetry, onEdit }) {
   return (
     <div className="rounded-md border-2 border-mustard/50 bg-mustard/5 p-6">
       <p className="font-display text-2xl text-leaf">पेमेंट पूरा नहीं हुआ</p>
@@ -555,14 +515,6 @@ function PaymentIncomplete({ pending, busy, onRetry, onCod, onEdit }) {
           className="flex items-center gap-2 rounded-md bg-leaf px-5 py-3 text-[15px] font-semibold text-cream hover:bg-leaf-dark disabled:opacity-60"
         >
           {busy === "opening" && <Spinner />} Try paying again · {formatRupees(pending.order.total)}
-        </button>
-        <button
-          type="button"
-          onClick={onCod}
-          disabled={Boolean(busy)}
-          className="flex items-center gap-2 rounded-md border-2 border-leaf px-5 py-3 text-[15px] font-semibold text-leaf hover:bg-leaf hover:text-cream disabled:opacity-60"
-        >
-          {busy === "switching" && <Spinner />} Switch to Cash on Delivery
         </button>
       </div>
       <button type="button" onClick={onEdit} disabled={Boolean(busy)} className="mt-4 text-sm text-ink/60 underline underline-offset-4 hover:text-leaf">

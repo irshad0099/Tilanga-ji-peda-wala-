@@ -19,7 +19,7 @@ export default async function AnnouncementBar() {
     "Fresh peda since 1975",
     `Free delivery above ${formatRupees(retail.freeShippingAbove)}`,
     "Order before 4 PM for same-day dispatch",
-    "Pay online or cash on delivery",
+    "Pay online: UPI, cards, netbanking",
   ];
   const loop = [...messages, ...messages, ...messages];
   return (

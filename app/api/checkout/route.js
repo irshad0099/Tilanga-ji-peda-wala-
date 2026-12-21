@@ -1,6 +1,4 @@
-import { NextResponse, after } from "next/server";
-import { sendOrderConfirmation } from "@/lib/orderEmail.server";
-import { pushOrderEvent } from "@/lib/push.server";
+import { NextResponse } from "next/server";
 import { isDbConfigured } from "@/lib/mongodb";
 import { createOrder, updateOrder } from "@/lib/db/orders.server";
 import { CheckoutError, checkPincode, priceCart, validateCustomer } from "@/lib/db/checkout.server";
@@ -8,7 +6,7 @@ import { createRazorpayOrder, isRazorpayConfigured, razorpayKeyId } from "@/lib/
 import { saveCustomerAddress } from "@/lib/db/customers.server";
 import { getCurrentCustomer } from "@/lib/session.server";
 
-// Place an order. Body: { items: [{ slug, qty }], customer, payment: "online" | "cod" }.
+// Place an order. Body: { items: [{ slug, qty }], customer, payment: "online" }.
 // Only signed-in customers can order (checkout shows Login / Sign up first);
 // the order is linked to their account.
 // For "online" the response also carries what the browser needs to open
@@ -30,10 +28,14 @@ export async function POST(req) {
     return NextResponse.json({ error: "Order karne ke liye pehle login kariye.", needLogin: true }, { status: 401 });
   }
 
-  const payment = body?.payment === "cod" ? "cod" : "online";
-  if (payment === "online" && !isRazorpayConfigured()) {
+  // Cash on delivery is switched off: every order is paid online.
+  if (body?.payment === "cod") {
+    return NextResponse.json({ error: "Cash on delivery band hai. Kripya online pay kariye." }, { status: 400 });
+  }
+  const payment = "online";
+  if (!isRazorpayConfigured()) {
     return NextResponse.json(
-      { error: "Online payment isn't available right now. Please choose Cash on Delivery." },
+      { error: "Online payment abhi nahi chal raha. Kripya thodi der baad try kariye ya dukaan ko call kariye." },
       { status: 503 }
     );
   }
@@ -63,14 +65,9 @@ export async function POST(req) {
     customer,
     customerId: account._id,
     payment,
-    paymentStatus: payment === "cod" ? "cod" : "awaiting_payment",
-    status: payment === "cod" ? "Placed" : "Payment pending",
+    paymentStatus: "awaiting_payment",
+    status: "Payment pending",
   });
-
-  if (payment === "cod") {
-    after(() => Promise.all([sendOrderConfirmation(order.id), pushOrderEvent(order.id, "confirmed")]));
-    return NextResponse.json({ order }, { status: 201 });
-  }
 
   try {
     const rzp = await createRazorpayOrder({
@@ -95,7 +92,7 @@ export async function POST(req) {
     console.error("Razorpay order creation failed", err);
     await updateOrder(order.id, { paymentStatus: "failed", paymentError: "Could not start payment" });
     return NextResponse.json(
-      { error: "Couldn't start the online payment. Please try again, or choose Cash on Delivery." },
+      { error: "Couldn't start the online payment. Please try again." },
       { status: 502 }
     );
   }
