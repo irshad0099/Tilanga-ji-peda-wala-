@@ -14,7 +14,7 @@ const productLinks = [
 ];
 
 const pageLinks = [
-  { href: "/#story", label: "Our story" },
+  { href: "/#story", label: "About" },
   { href: "/gallery", label: "Gallery" },
   { href: "/contact", label: "Contact" },
   { href: "/track-order", label: "Track order" },
