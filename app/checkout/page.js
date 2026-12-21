@@ -6,7 +6,8 @@ import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 import { formatRupees } from "@/lib/format";
 import { estimateDelivery } from "@/lib/shipping";
-import { onlineDiscountLabel, orderTotals } from "@/lib/pricing";
+import { cartKg, isOverKgLimit, onlineDiscountLabel, orderTotals } from "@/lib/pricing";
+import KgLimitNote from "@/components/KgLimitNote";
 import { rememberOrder } from "@/lib/orders";
 import { useSettings } from "@/lib/useSettings";
 import { retailOrderWhatsappLink } from "@/lib/whatsapp";
@@ -81,7 +82,9 @@ export default function CheckoutPage() {
 
   // Cash on delivery is switched off: every order is paid online.
   const method = "online";
-  const { deliveryFee, discount, offOnline, full, total } = orderTotals(subtotal, retail, method);
+  const kg = cartKg(items);
+  const overKg = isOverKgLimit(kg, retail);
+  const { deliveryFee, bulkOff, discount, offOnline, full, total } = orderTotals(subtotal, retail, method, kg);
   const offLabel = onlineDiscountLabel(retail);
   const estimate = form.pincode.length === 6 ? estimateDelivery(form.pincode) : null;
 
@@ -244,7 +247,7 @@ export default function CheckoutPage() {
               <Spinner large />
             </div>
           )}
-          <OrderSummary items={items} pending={null} subtotal={subtotal} deliveryFee={deliveryFee} discount={discount} total={total} retail={retail} />
+          <OrderSummary items={items} pending={null} subtotal={subtotal} deliveryFee={deliveryFee} bulkOff={bulkOff} discount={discount} total={total} retail={retail} />
         </div>
       </div>
     );
@@ -342,8 +345,8 @@ export default function CheckoutPage() {
                     {payments.online && offOnline > 0 && (
                       <p className="mb-3 flex flex-wrap items-baseline gap-x-2 text-[15px]">
                         <s className="text-ink/45">{formatRupees(full)}</s>
-                        <span className="text-lg font-bold text-leaf">{formatRupees(full - offOnline)}</span>
-                        <span className="text-sm font-semibold text-leaf">· aap {formatRupees(offOnline)} bachayenge</span>
+                        <span className="text-lg font-bold text-leaf">{formatRupees(total)}</span>
+                        <span className="text-sm font-semibold text-leaf">· aap {formatRupees(full - total)} bachayenge</span>
                       </p>
                     )}
                     <PaymentLogos />
@@ -367,6 +370,9 @@ export default function CheckoutPage() {
             />
           ) : (
             <div>
+              <div className="mb-4">
+                <KgLimitNote kg={kg} retail={retail} />
+              </div>
               {!payments.online && (
                 <p className="mb-4 rounded-md border border-mustard/40 bg-mustard/5 px-4 py-3 text-sm text-mustard">
                   Online payment abhi nahi chal raha, isliye order nahi ho sakta. Kripya dukaan ko call kariye.
@@ -377,7 +383,7 @@ export default function CheckoutPage() {
               )}
               <button
                 type="submit"
-                disabled={Boolean(busy) || !hydrated || !payments.online}
+                disabled={Boolean(busy) || !hydrated || !payments.online || overKg}
                 className="flex w-full items-center justify-center gap-2 rounded-md bg-leaf px-6 py-4 text-base font-semibold text-cream btn-3d disabled:opacity-70"
               >
                 {busy ? (
@@ -386,7 +392,7 @@ export default function CheckoutPage() {
                   </>
                 ) : (
                   <>
-                    Pay {discount > 0 && <s className="font-normal opacity-60">{formatRupees(full)}</s>} {formatRupees(total)} securely →
+                    Pay {total < full && <s className="font-normal opacity-60">{formatRupees(full)}</s>} {formatRupees(total)} securely →
                   </>
                 )}
               </button>
@@ -398,7 +404,7 @@ export default function CheckoutPage() {
           )}
         </form>
 
-        <OrderSummary items={items} pending={pending} subtotal={subtotal} deliveryFee={deliveryFee} discount={discount} total={total} retail={retail} />
+        <OrderSummary items={items} pending={pending} subtotal={subtotal} deliveryFee={deliveryFee} bulkOff={bulkOff} discount={discount} total={total} retail={retail} />
       </div>
 
       {busy === "verifying" && (
@@ -528,14 +534,16 @@ function OffBadge({ children }) {
   return <span className="rounded-full bg-leaf px-2.5 py-0.5 text-[11px] font-bold text-cream">{children}</span>;
 }
 
-function OrderSummary({ items, pending, subtotal, deliveryFee, discount, total, retail }) {
+function OrderSummary({ items, pending, subtotal, deliveryFee, bulkOff, discount, total, retail }) {
   // Once an order exists, show the server's priced copy — that's what is charged.
   const o = pending?.order;
   const lines = o ? o.items : items;
   const sub = o ? o.subtotal : subtotal;
   const fee = o ? o.deliveryFee : deliveryFee;
   const tot = o ? o.total : total;
+  const bulk = o ? o.bulkDiscount || 0 : bulkOff;
   const off = o ? o.discount || 0 : discount;
+  const saved = bulk + off;
   const toFree = retail.freeShippingAbove - sub;
 
   return (
@@ -577,6 +585,12 @@ function OrderSummary({ items, pending, subtotal, deliveryFee, discount, total, 
         {fee > 0 && toFree > 0 && (
           <p className="text-xs text-ink/55">Add {formatRupees(toFree)} more for free delivery.</p>
         )}
+        {bulk > 0 && (
+          <div className="flex justify-between font-semibold text-leaf">
+            <dt>Bulk order discount</dt>
+            <dd>− {formatRupees(bulk)}</dd>
+          </div>
+        )}
         {off > 0 && (
           <div className="flex justify-between font-semibold text-leaf">
             <dt>Online payment discount</dt>
@@ -586,12 +600,12 @@ function OrderSummary({ items, pending, subtotal, deliveryFee, discount, total, 
         <div className="flex items-baseline justify-between border-t border-gold/40 pt-3">
           <dt className="font-semibold text-leaf">Total</dt>
           <dd className="text-right">
-            {off > 0 && <s className="mr-2 text-base text-ink/45">{formatRupees(tot + off)}</s>}
+            {saved > 0 && <s className="mr-2 text-base text-ink/45">{formatRupees(tot + saved)}</s>}
             <span className="font-display text-3xl text-leaf">{formatRupees(tot)}</span>
           </dd>
         </div>
-        {off > 0 && (
-          <p className="rounded-md bg-leaf/10 px-3 py-2 text-center text-sm font-semibold text-leaf">🎉 Aap {formatRupees(off)} bacha rahe hain</p>
+        {saved > 0 && (
+          <p className="rounded-md bg-leaf/10 px-3 py-2 text-center text-sm font-semibold text-leaf">🎉 Aap {formatRupees(saved)} bacha rahe hain</p>
         )}
       </dl>
       <ul className="space-y-1.5 border-t border-gold/30 bg-cream-dark/40 px-6 py-4 text-xs text-ink/65">

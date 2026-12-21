@@ -7,7 +7,8 @@ import { usePathname } from "next/navigation";
 import { useCart } from "@/context/CartContext";
 import { useSettings } from "@/lib/useSettings";
 import { formatRupees } from "@/lib/format";
-import { onlineDiscountLabel } from "@/lib/pricing";
+import { cartKg, isOverKgLimit, onlineDiscountLabel } from "@/lib/pricing";
+import KgLimitNote from "@/components/KgLimitNote";
 
 // Slide-in cart from the right: opens from the navbar cart button and after
 // "Add to cart", so shoppers can check what's in it without leaving the
@@ -19,6 +20,8 @@ export default function CartDrawer() {
   const pathname = usePathname();
   const closeRef = useRef(null);
   const freeAbove = settings.retail.freeShippingAbove;
+  const kg = cartKg(items);
+  const over = isOverKgLimit(kg, settings.retail);
   const left = Math.max(0, freeAbove - subtotal);
   const progress = Math.min(100, (subtotal / freeAbove) * 100);
 
@@ -136,8 +139,11 @@ export default function CartDrawer() {
               {onlineDiscountLabel(settings.retail) && (
                 <p className="mt-2 rounded-md bg-leaf/10 px-3 py-1.5 text-xs font-semibold text-leaf">🎉 Online pay par {onlineDiscountLabel(settings.retail)}</p>
               )}
+              <div className="mt-3">
+                <KgLimitNote kg={kg} retail={settings.retail} onNavigate={closeCart} />
+              </div>
               <Link
-                href="/checkout"
+                href={over ? "/cart" : "/checkout"}
                 onClick={closeCart}
                 className="buy-pulse shine mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-leaf-dark py-3.5 text-[15px] font-extrabold uppercase tracking-wider text-cream transition hover:bg-leaf [--pulse-base:0_4px_0_#1c2f10]"
               >

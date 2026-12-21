@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useCart } from "@/context/CartContext";
 import { formatRupees } from "@/lib/format";
 import { packLabel } from "@/lib/packs";
+import { cartKg, maxOrderKg } from "@/lib/pricing";
+import { useSettings } from "@/lib/useSettings";
 import { flyToCart } from "@/lib/flyToCart";
 import DeliveryTimeline from "@/components/product/DeliveryTimeline";
 
@@ -13,14 +15,19 @@ import DeliveryTimeline from "@/components/product/DeliveryTimeline";
 // lib/packs.js on the server so the numbers match what checkout charges.
 export default function BuyBox({ product, packs, badges }) {
   const { addItem, openCart } = useCart();
+  const { retail } = useSettings().settings;
   const router = useRouter();
   const [boxes, setBoxes] = useState(packs[0].boxes);
-  const [qty, setQty] = useState(1);
+  const [pickedQty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
   const [showBar, setShowBar] = useState(false);
   const actionsRef = useRef(null);
 
   const pack = packs.find((p) => p.boxes === boxes) || packs[0];
+  // Most packs of this size one online order can hold (retail.maxOrderKg).
+  const packKg = cartKg([{ boxes: pack.boxes, qty: 1, weight: product.weight }]);
+  const maxQty = maxOrderKg(retail) > 0 ? Math.max(1, Math.floor(maxOrderKg(retail) / packKg)) : 20;
+  const qty = Math.min(pickedQty, maxQty);
   const save = pack.mrp - pack.price;
 
   // Show the sticky bar once the real buttons have scrolled out of view.
@@ -107,13 +114,13 @@ export default function BuyBox({ product, packs, badges }) {
       {/* Quantity + actions */}
       <div ref={actionsRef} className="mt-6 flex gap-2.5">
         <div className="flex items-stretch overflow-hidden rounded-lg border-2 border-leaf-dark">
-          <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="w-11 bg-leaf-dark text-xl font-bold text-cream transition hover:bg-leaf" aria-label="Decrease quantity">
+          <button onClick={() => setQty(Math.max(1, qty - 1))} className="w-11 bg-leaf-dark text-xl font-bold text-cream transition hover:bg-leaf" aria-label="Decrease quantity">
             −
           </button>
           <span className="flex w-16 items-center justify-center bg-cream text-lg font-bold" aria-live="polite">
             {qty}
           </span>
-          <button onClick={() => setQty((q) => Math.min(20, q + 1))} className="w-11 bg-leaf-dark text-xl font-bold text-cream transition hover:bg-leaf" aria-label="Increase quantity">
+          <button onClick={() => setQty(Math.min(maxQty, qty + 1))} className="w-11 bg-leaf-dark text-xl font-bold text-cream transition hover:bg-leaf" aria-label="Increase quantity">
             +
           </button>
         </div>

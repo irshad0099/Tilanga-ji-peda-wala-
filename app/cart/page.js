@@ -6,7 +6,8 @@ import { useCart } from "@/context/CartContext";
 import { formatRupees } from "@/lib/format";
 import { useSettings } from "@/lib/useSettings";
 import PaymentLogos from "@/components/PaymentLogos";
-import { orderTotals } from "@/lib/pricing";
+import { cartKg, isOverKgLimit, orderTotals } from "@/lib/pricing";
+import KgLimitNote from "@/components/KgLimitNote";
 
 export default function CartPage() {
   const { items, updateQty, removeItem, subtotal, hydrated } = useCart();
@@ -24,7 +25,9 @@ export default function CartPage() {
     );
   }
 
-  const { deliveryFee, total, discount } = orderTotals(subtotal, retail, "online");
+  const kg = cartKg(items);
+  const over = isOverKgLimit(kg, retail);
+  const { deliveryFee, total, discount, bulkOff } = orderTotals(subtotal, retail, "online", kg);
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
@@ -69,6 +72,12 @@ export default function CartPage() {
         {deliveryFee > 0 && (
           <p className="mt-1 text-xs text-ink/50">Free shipping above {formatRupees(retail.freeShippingAbove)}</p>
         )}
+        {bulkOff > 0 && (
+          <div className="mt-2 flex justify-between text-[15px] text-leaf">
+            <span>Bulk order chhoot ({kg} kg)</span>
+            <span>−{formatRupees(bulkOff)}</span>
+          </div>
+        )}
         {discount > 0 && (
           <div className="mt-2 flex justify-between text-[15px] text-leaf">
             <span>Online payment chhoot</span>
@@ -79,9 +88,18 @@ export default function CartPage() {
           <span>Total</span>
           <span>{formatRupees(total)}</span>
         </div>
-        <Link href="/checkout" className="mt-5 block rounded-md bg-leaf py-3.5 text-center text-[15px] font-semibold text-cream btn-3d">
-          Proceed to checkout →
-        </Link>
+        <div className="mt-4">
+          <KgLimitNote kg={kg} retail={retail} />
+        </div>
+        {over ? (
+          <span aria-disabled="true" className="mt-5 block cursor-not-allowed rounded-md bg-ink/20 py-3.5 text-center text-[15px] font-semibold text-ink/50">
+            Proceed to checkout →
+          </span>
+        ) : (
+          <Link href="/checkout" className="mt-5 block rounded-md bg-leaf py-3.5 text-center text-[15px] font-semibold text-cream btn-3d">
+            Proceed to checkout →
+          </Link>
+        )}
         <div className="mt-4">
           <PaymentLogos height={16} />
           <p className="mt-2 text-xs text-ink/55">UPI, card, netbanking ya wallet se online pay kariye (Razorpay).</p>
