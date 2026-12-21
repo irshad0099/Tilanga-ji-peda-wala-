@@ -27,7 +27,7 @@ export default function CartPage() {
 
   const kg = cartKg(items);
   const over = isOverKgLimit(kg, retail);
-  const { deliveryFee, total, discount, bulkOff } = orderTotals(subtotal, retail, "online", kg);
+  const { deliveryFee, total, discount } = orderTotals(subtotal, retail, "online");
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
@@ -71,12 +71,6 @@ export default function CartPage() {
         </div>
         {deliveryFee > 0 && (
           <p className="mt-1 text-xs text-ink/50">Free shipping above {formatRupees(retail.freeShippingAbove)}</p>
-        )}
-        {bulkOff > 0 && (
-          <div className="mt-2 flex justify-between text-[15px] text-leaf">
-            <span>Bulk order chhoot ({kg} kg)</span>
-            <span>−{formatRupees(bulkOff)}</span>
-          </div>
         )}
         {discount > 0 && (
           <div className="mt-2 flex justify-between text-[15px] text-leaf">

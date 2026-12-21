@@ -34,8 +34,6 @@ export default async function OccasionPage({ params }) {
   const product = products.find((p) => p.inStock !== false) || products[0];
   const others = occasions.filter((x) => x.slug !== o.slug);
   const maxKg = maxOrderKg(retail);
-  const bulkRate = Number(retail.bulkPricePerKg) || 0;
-  const bulkFrom = Number(retail.bulkFromKg) || 0;
   const wa = `https://wa.me/${whatsapp.number}?text=${encodeURIComponent(
     `Namaste, ${o.name} ke liye peda chahiye.\nKitna (kg): \nDate: \nPincode: `
   )}`;
@@ -109,22 +107,20 @@ export default async function OccasionPage({ params }) {
         </section>
       )}
 
-      {(bulkRate > 0 || maxKg > 0) && (
+      {maxKg > 0 && (
         <section className="mt-10 rounded-2xl bg-leaf/10 p-6 ring-1 ring-leaf/20">
           <h2 className="font-display text-2xl font-black text-leaf-dark">Bade order ka hisaab</h2>
           <ul className="mt-3 space-y-1.5 text-[16px] text-ink/85">
-            {bulkRate > 0 && (
+            {product && (
               <li>
-                ✓ {bulkFrom} kg ya usse zyada par sirf <b className="text-leaf-dark">{rs(bulkRate)} per kg</b>. Ye daam cart mein apne aap lag jata hai.
+                ✓ Daam wahi rehta hai: {rs(product.price)} ka {String(product.weight || "").replace(/\s*box$/i, "")}, chahe kitna bhi lein.
               </li>
             )}
-            {maxKg > 0 && <li>✓ Website se ek order mein {maxKg} kg tak mangaa sakte hain.</li>}
-            {maxKg > 0 && (
-              <li>
-                ✓ Isse bada order?{" "}
-                <a href={wa} target="_blank" rel="noopener" className="font-bold text-leaf underline underline-offset-4">WhatsApp par bataiye</a>
-              </li>
-            )}
+            <li>✓ Website se ek order mein {maxKg} kg tak mangaa sakte hain.</li>
+            <li>
+              ✓ Isse bada order?{" "}
+              <a href={wa} target="_blank" rel="noopener" className="font-bold text-leaf underline underline-offset-4">WhatsApp par bataiye</a>
+            </li>
           </ul>
         </section>
       )}

@@ -84,7 +84,7 @@ export default function CheckoutPage() {
   const method = "online";
   const kg = cartKg(items);
   const overKg = isOverKgLimit(kg, retail);
-  const { deliveryFee, bulkOff, discount, offOnline, full, total } = orderTotals(subtotal, retail, method, kg);
+  const { deliveryFee, discount, offOnline, full, total } = orderTotals(subtotal, retail, method);
   const offLabel = onlineDiscountLabel(retail);
   const estimate = form.pincode.length === 6 ? estimateDelivery(form.pincode) : null;
 
@@ -247,7 +247,7 @@ export default function CheckoutPage() {
               <Spinner large />
             </div>
           )}
-          <OrderSummary items={items} pending={null} subtotal={subtotal} deliveryFee={deliveryFee} bulkOff={bulkOff} discount={discount} total={total} retail={retail} />
+          <OrderSummary items={items} pending={null} subtotal={subtotal} deliveryFee={deliveryFee} discount={discount} total={total} retail={retail} />
         </div>
       </div>
     );
@@ -404,7 +404,7 @@ export default function CheckoutPage() {
           )}
         </form>
 
-        <OrderSummary items={items} pending={pending} subtotal={subtotal} deliveryFee={deliveryFee} bulkOff={bulkOff} discount={discount} total={total} retail={retail} />
+        <OrderSummary items={items} pending={pending} subtotal={subtotal} deliveryFee={deliveryFee} discount={discount} total={total} retail={retail} />
       </div>
 
       {busy === "verifying" && (
@@ -534,16 +534,15 @@ function OffBadge({ children }) {
   return <span className="rounded-full bg-leaf px-2.5 py-0.5 text-[11px] font-bold text-cream">{children}</span>;
 }
 
-function OrderSummary({ items, pending, subtotal, deliveryFee, bulkOff, discount, total, retail }) {
+function OrderSummary({ items, pending, subtotal, deliveryFee, discount, total, retail }) {
   // Once an order exists, show the server's priced copy — that's what is charged.
   const o = pending?.order;
   const lines = o ? o.items : items;
   const sub = o ? o.subtotal : subtotal;
   const fee = o ? o.deliveryFee : deliveryFee;
   const tot = o ? o.total : total;
-  const bulk = o ? o.bulkDiscount || 0 : bulkOff;
   const off = o ? o.discount || 0 : discount;
-  const saved = bulk + off;
+  const saved = off;
   const toFree = retail.freeShippingAbove - sub;
 
   return (
@@ -584,12 +583,6 @@ function OrderSummary({ items, pending, subtotal, deliveryFee, bulkOff, discount
         </div>
         {fee > 0 && toFree > 0 && (
           <p className="text-xs text-ink/55">Add {formatRupees(toFree)} more for free delivery.</p>
-        )}
-        {bulk > 0 && (
-          <div className="flex justify-between font-semibold text-leaf">
-            <dt>Bulk order discount</dt>
-            <dd>− {formatRupees(bulk)}</dd>
-          </div>
         )}
         {off > 0 && (
           <div className="flex justify-between font-semibold text-leaf">
