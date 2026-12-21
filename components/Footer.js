@@ -13,6 +13,8 @@ const columns = [
       { href: "/menu", label: "Order online" },
       { href: "/delivery/ara", label: "Ara delivery" },
       { href: "/delivery/patna", label: "Patna delivery" },
+      { href: "/tyohar", label: "Tyohaar aur shaadi" },
+      { href: "/tyohar/bulk-order", label: "Bulk order" },
     ],
   },
   {
