@@ -40,9 +40,14 @@ export async function POST(req) {
   const order = await orders.findOne({ "shipping.awb": awb });
   if (!order) return NextResponse.json({ ok: true });
 
-  const status = String(body.current_status || body.shipment_status || "").trim();
+  let status = String(body.current_status || body.shipment_status || "").trim();
+  // Shiprocket has sent a delivered parcel with current_status still "OUT FOR
+  // DELIVERY". Trust the status id (7 = delivered) or a DELIVERED scan too.
+  const scans = Array.isArray(body.scans) ? body.scans : [];
+  const deliveredScan = scans.some((s) => /^DELIVERED$/i.test(String(s["sr-status-label"] || "").trim()) || /^Delivered\b/i.test(String(s.activity || "").trim()));
+  if (Number(body.current_status_id ?? body.shipment_status_id) === 7 || deliveredScan) status = "DELIVERED";
   const STATUS = status.toUpperCase();
-  const events = (Array.isArray(body.scans) ? body.scans : [])
+  const events = scans
     .map((s) => ({ at: s.date, status: s["sr-status-label"] || s.activity || s.status, location: s.location }))
     .reverse() // newest first, like the admin's "Refresh tracking"
     .slice(0, 30);
@@ -59,6 +64,8 @@ export async function POST(req) {
   const history = [];
   let event = null;
   const finished = ["Delivered", "Cancelled"].includes(order.status);
+  // A late, older update must not undo "Delivered" in the tracking box.
+  if (finished && STATUS !== "DELIVERED") delete set["shipping.trackStatus"];
 
   if (STATUS === "DELIVERED") {
     if (order.status !== "Delivered") {
