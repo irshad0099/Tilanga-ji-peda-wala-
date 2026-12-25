@@ -114,7 +114,7 @@ export default async function Footer() {
           <div className="col-span-full flex flex-wrap items-center gap-x-4 gap-y-3 lg:col-span-1 lg:block">
             <div className="flex items-center gap-4">
               <Link href="/" aria-label="Tilangaji home" className="shrink-0 rounded-xl border-2 border-haldi bg-cream px-2 py-1.5">
-                <Image src="/images/brand/logo-tilangaji.png" alt="Tilangaji Desi Ghee Peda" width={160} height={143} className="h-[76px] w-auto" />
+                <Image src="/images/brand/logo-tilangaji-v2.png" alt="Tilanga Ji Classic Khoya Peda" width={160} height={108} className="h-[76px] w-auto" />
               </Link>
               <p className="font-story text-[22px] leading-snug text-haldi">
                 Mashahur Peda

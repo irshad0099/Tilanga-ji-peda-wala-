@@ -94,7 +94,7 @@ export default function InstallApp({ className = "", compact = false, pill = fal
     <div className={`rounded-2xl border border-gold/50 bg-white/70 p-4 text-left shadow-sm ${className}`}>
       <div className="flex items-center gap-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/icons/icon-192.png" alt="" width={44} height={44} className="h-11 w-11 shrink-0 rounded-xl shadow" />
+        <img src="/icons/icon-192.png?v=3" alt="" width={44} height={44} className="h-11 w-11 shrink-0 rounded-xl shadow" />
         <div className="min-w-0 flex-1">
           <p className="font-black text-leaf-dark">Tilangaji app install kariye</p>
           {!compact && <p className="text-xs font-semibold text-ink/60">Phone par ek tap mein order · free · Play Store ki zaroorat nahi</p>}
