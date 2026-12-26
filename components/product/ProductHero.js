@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { packsFor } from "@/lib/packs";
 import { productPhotos } from "@/lib/content";
-import Gallery from "@/components/product/Gallery";
+import Gallery3D from "@/components/product/Gallery3D";
 import BuyBox from "@/components/product/BuyBox";
 import TrustBadges from "@/components/product/TrustBadges";
 import Branch from "@/components/Branch";
@@ -21,7 +21,7 @@ export default function ProductHero({ product, shop, onHome = false }) {
       <div data-anim className="relative flex justify-center overflow-clip bg-[radial-gradient(ellipse_80%_65%_at_50%_42%,#42652b_0,#2f4a1d_70%)] px-4 pb-8 pt-6 sm:px-8 lg:items-start lg:px-8 lg:py-6">
         <Branch className="absolute -bottom-2 -left-6 hidden w-72 rotate-[-18deg] opacity-90 lg:block" />
         <div className="relative w-full lg:sticky lg:top-[132px]">
-          <Gallery images={images} name={product.name} savePct={canBuy ? savePct : 0} />
+          <Gallery3D images={images} name={product.name} savePct={canBuy ? savePct : 0} />
         </div>
       </div>
 

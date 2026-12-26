@@ -1081,6 +1081,36 @@ textarea:focus-visible {
   will-change: transform;
 }
 
+/* The three.js ring (components/product/Gallery3D.js). The canvas is wider
+   and taller than the ring so side cards, shadows and the tilt are not cut;
+   the photo panel clips what goes past its edges. */
+.ring-canvas {
+  position: absolute;
+  top: -20%;
+  left: 50%;
+  width: min(calc(var(--w) * 3), 100vw);
+  height: 165%;
+  transform: translateX(-50%);
+  z-index: 101;
+  touch-action: pan-y;
+}
+
+/* Room under the ring for its reflection in the floor. */
+.ring-wrap-3d .ring-thumbs {
+  margin-top: calc(var(--w) * 0.24);
+}
+
+@media (min-width: 1024px) {
+  .ring-wrap-3d {
+    --w: min(31vw, 520px, calc((100vh - 282px) * 0.7));
+  }
+}
+
+.ring-badge {
+  left: calc(50% - var(--w) / 2 + 16px);
+  bottom: 16px;
+}
+
 .ring-fog {
   position: absolute;
   inset: 0;
