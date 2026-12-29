@@ -65,14 +65,15 @@ export default function DeliveryTimeline() {
           </li>
         ))}
       </ol>
-      <label className="mt-4 flex items-center justify-center gap-2 text-xs text-ink/65">
+      <label className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-ink/65">
         Delivering to pincode
         <input
           value={pin}
           onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
           inputMode="numeric"
-          placeholder="______"
-          className="w-20 rounded-md border border-olive/40 bg-cream-dark/40 px-2 py-1 text-center font-semibold tracking-widest text-ink outline-none focus:border-leaf"
+          placeholder="Pincode daaliye"
+          aria-label="Delivery pincode"
+          className="w-32 rounded-md border border-olive/40 bg-cream-dark/40 px-2 py-1 text-center font-semibold tracking-widest text-ink outline-none placeholder:font-normal placeholder:tracking-normal placeholder:text-ink/45 focus:border-leaf"
         />
         {outside ? (
           <span className="font-semibold text-mustard">Delivery within Bihar only</span>

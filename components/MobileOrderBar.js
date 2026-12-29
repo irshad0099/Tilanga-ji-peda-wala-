@@ -5,6 +5,8 @@ import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useCart } from "@/context/CartContext";
 import { formatRupees } from "@/lib/format";
+import { packOffer } from "@/lib/pricing";
+import { useSettings } from "@/lib/useSettings";
 
 // Pages where a sticky "Order Now" bar would just be clutter — already
 // mid-checkout, already in the cart, or an internal view.
@@ -16,6 +18,7 @@ export default function MobileOrderBar() {
   const pathname = usePathname();
   const router = useRouter();
   const { addItem } = useCart();
+  const { retail } = useSettings().settings;
   const [product, setProduct] = useState(null);
   const [scrolled, setScrolled] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -41,6 +44,7 @@ export default function MobileOrderBar() {
   // The home page hero is a product buy box with its own sticky bar too.
   const hidden = pathname === "/" || HIDDEN_PREFIXES.some((p) => pathname.startsWith(p));
   const show = !hidden && scrolled && product;
+  const offer = product ? packOffer(product.price, product.mrp, retail) : null;
 
   function handleOrder() {
     setAdding(true);
@@ -59,7 +63,10 @@ export default function MobileOrderBar() {
           <Image src={product.image} alt="" width={96} height={96} className="h-12 w-12 shrink-0 rounded-xl border-2 border-cream/80 object-cover" />
           <div className="min-w-0 flex-1 text-cream">
             <p className="truncate text-xs font-semibold text-cream/75">{product.name}</p>
-            <p className="font-display text-lg font-extrabold leading-tight">{formatRupees(product.price)}</p>
+            <p className="flex items-baseline gap-1.5 font-display text-lg font-extrabold leading-tight">
+              {offer.was > offer.final && <s className="text-xs font-semibold text-cream/60">{formatRupees(offer.was)}</s>}
+              {formatRupees(offer.final)}
+            </p>
           </div>
           <button
             onClick={handleOrder}

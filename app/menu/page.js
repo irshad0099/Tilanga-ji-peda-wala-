@@ -4,7 +4,6 @@ import { getMenuProducts } from "@/lib/db/products.server";
 import { getSettings } from "@/lib/db/settings.server";
 import { packsFor } from "@/lib/packs";
 import { formatRupees } from "@/lib/format";
-import { onlineDiscountLabel } from "@/lib/pricing";
 
 export const metadata = {
   title: "Order Peda Online",
@@ -22,11 +21,9 @@ export default async function MenuPage({ searchParams }) {
   const shown = matches.length ? matches : products;
 
   const { retail } = settings;
-  const off = onlineDiscountLabel(retail);
   const facts = [
     retail.freeShippingAbove > 0 &&
       `${formatRupees(retail.freeShippingAbove)} se upar delivery free, usse kam par ${formatRupees(retail.flatShippingFee)}`,
-    off && `Online payment par ${off}`,
     "Sirf online payment: UPI, card, netbanking",
     "Abhi delivery sirf Bihar mein",
   ].filter(Boolean);
@@ -41,7 +38,7 @@ export default async function MenuPage({ searchParams }) {
       )}
       <div className="space-y-20">
         {shown.map((product, i) => (
-          <MenuCounter key={product.slug} product={product} packs={packsFor(product)} facts={facts} priority={i === 0} />
+          <MenuCounter key={product.slug} product={product} packs={packsFor(product)} facts={facts} retail={retail} priority={i === 0} />
         ))}
       </div>
     </div>

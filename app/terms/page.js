@@ -1,8 +1,11 @@
 import { getSettings } from "@/lib/db/settings.server";
+import ShippingRefundSections from "@/components/policy/ShippingRefund";
 
-export const metadata = { title: "Terms & Conditions", alternates: { canonical: "/terms" } };
+export const metadata = {
+  title: "Terms & Conditions",
+  description: "Tilangaji website se order karne ke niyam: order, payment, delivery, cancellation, refund aur shikayat.", alternates: { canonical: "/terms" } };
 
-const UPDATED = "21 November 2026";
+const UPDATED = "29 December 2026";
 
 function Section({ title, children }) {
   return (
@@ -16,7 +19,7 @@ function Section({ title, children }) {
 // The shop's name, address and phone come from the admin dashboard → Settings, so they
 // always match what the shop has registered (e.g. with Razorpay).
 export default async function TermsPage() {
-  const { shop, phones } = await getSettings();
+  const { shop, phones, retail } = await getSettings();
   const phone = phones[0];
 
   return (
@@ -53,13 +56,6 @@ export default async function TermsPage() {
           </p>
         </Section>
 
-        <Section title="Cancellation by you">
-          <p>
-            We start preparing and packing orders the same day they are placed, so an order cannot be cancelled once it
-            has been placed.
-          </p>
-        </Section>
-
         <Section title="Prices and payment">
           <p>
             Prices are in Indian Rupees and include applicable taxes. Delivery charges, if any, are shown at checkout
@@ -71,34 +67,7 @@ export default async function TermsPage() {
           </p>
         </Section>
 
-        <Section title="Delivery">
-          <p>
-            We deliver within Bihar only. Orders are handed to a courier or our own delivery staff; delivery times shown
-            on the site and at checkout are estimates and can vary with courier availability, weather and local
-            conditions.
-          </p>
-          <p>
-            Please give a complete address and a phone number that will be answered. If a parcel cannot be delivered
-            because the address is wrong, or nobody is available, it cannot be
-            re-sent or refunded, as the pedas will not stay fresh.
-          </p>
-        </Section>
-
-        <Section title="Returns & refunds">
-          <p>
-            Our pedas are fresh food, so orders cannot be returned or refunded once they have been dispatched.
-          </p>
-          <ul className="list-disc space-y-1.5 pl-5">
-            <li>
-              If we cancel your order ourselves — for example because the day&apos;s batch has sold out — any amount you
-              paid online is refunded in full to the original payment method.
-            </li>
-            <li>
-              If your box arrives broken or spoiled, send us a photo on WhatsApp at {phone} within 24 hours of delivery
-              and we will send a replacement.
-            </li>
-          </ul>
-        </Section>
+        <ShippingRefundSections phone={phone} retail={retail} />
 
         <Section title="Storage and freshness">
           <p>

@@ -2,7 +2,6 @@ import Link from "next/link";
 import Image from "next/image";
 import InstallApp from "@/components/InstallApp";
 import { getSettings } from "@/lib/db/settings.server";
-import { getVisitorTotal } from "@/lib/visitor.server";
 import { fssaiLicence } from "@/lib/content";
 
 const columns = [
@@ -34,6 +33,7 @@ const action = "flex min-h-11 items-center justify-center gap-2 rounded-xl px-2 
 
 const policies = [
   { href: "/privacy", label: "Privacy policy" },
+  { href: "/refund-shipping", label: "Refund & Shipping" },
   { href: "/terms", label: "Terms" },
 ];
 
@@ -83,9 +83,9 @@ function Watermark({ className = "" }) {
 
 // Footer on every page, kept short: a slim gold WhatsApp strip, links and
 // contact details on dark green with the name once behind them, then one row
-// with the visitor total and payment options, and the copyright line.
+// with the payment options, and the copyright line.
 export default async function Footer() {
-  const [{ shop, phones, whatsapp }, visitors] = await Promise.all([getSettings(), getVisitorTotal()]);
+  const { shop, phones, whatsapp } = await getSettings();
   const whatsappLink = `https://wa.me/${whatsapp.number}`;
   return (
     <footer className="relative mt-10 bg-[radial-gradient(70%_90%_at_50%_0%,#34551f_0%,transparent_75%),linear-gradient(180deg,#243b14_0%,#16250b_100%)] text-cream">
@@ -191,16 +191,6 @@ export default async function Footer() {
         </div>
 
         <div className="relative flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-t border-haldi/25 py-5 lg:max-[1439px]:pr-20">
-          {visitors > 0 && (
-            <p className="inline-flex items-center gap-2 rounded-full border border-haldi/40 bg-black/20 px-4 py-1.5 text-[14px] font-bold text-cream/90">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-haldi" aria-hidden="true">
-                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
-                <circle cx="12" cy="12" r="3" />
-              </svg>
-              <span className="text-[18px] font-black leading-none text-haldi">{visitors.toLocaleString("en-IN")}</span>
-              website visitors
-            </p>
-          )}
           <ul aria-label="Secure payment" className="flex flex-wrap gap-2">
             {payApps.map((p) => (
               <li key={p.alt} className="flex h-9 items-center rounded-lg bg-cream px-2.5">

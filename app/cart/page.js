@@ -8,21 +8,14 @@ import { useSettings } from "@/lib/useSettings";
 import PaymentLogos from "@/components/PaymentLogos";
 import { cartKg, isOverKgLimit, orderTotals } from "@/lib/pricing";
 import KgLimitNote from "@/components/KgLimitNote";
+import EmptyCart from "@/components/cart/EmptyCart";
 
 export default function CartPage() {
   const { items, updateQty, removeItem, subtotal, hydrated } = useCart();
   const { retail } = useSettings().settings;
 
   if (hydrated && items.length === 0) {
-    return (
-      <div className="mx-auto max-w-2xl px-4 py-20 text-center sm:px-6">
-        <h1 className="font-display text-3xl text-leaf">Your cart is empty</h1>
-        <p className="mt-3 text-[15px] text-ink/70">Add our peda from the menu and it will show up here.</p>
-        <Link href="/menu" className="mt-6 inline-block rounded-lg bg-leaf px-6 py-3 text-[15px] font-semibold text-cream hover:bg-leaf-dark">
-          Browse the menu
-        </Link>
-      </div>
-    );
+    return <EmptyCart retail={retail} />;
   }
 
   const kg = cartKg(items);

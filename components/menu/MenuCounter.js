@@ -8,6 +8,7 @@ import { useCart } from "@/context/CartContext";
 import { formatRupees } from "@/lib/format";
 import { packLabel } from "@/lib/packs";
 import { flyToCart } from "@/lib/flyToCart";
+import { onlineDiscountLabel, packOffer } from "@/lib/pricing";
 import DeliveryTimeline from "@/components/product/DeliveryTimeline";
 
 // Small sideways nudges so a stack looks hand-placed, not machine-aligned.
@@ -60,13 +61,15 @@ function PackPicker({ product, packs, boxes, onPick }) {
  * The menu's order counter for one deliverable product: pick how much peda,
  * see the price, add to cart or go straight to checkout.
  */
-export default function MenuCounter({ product, packs, facts, priority = false }) {
+export default function MenuCounter({ product, packs, facts, retail, priority = false }) {
   const { addItem, openCart } = useCart();
   const router = useRouter();
   const [boxes, setBoxes] = useState(packs[0].boxes);
   const [added, setAdded] = useState(false);
   const pack = packs.find((p) => p.boxes === boxes) || packs[0];
   const soldOut = product.inStock === false;
+  const offer = packOffer(pack.price, pack.mrp, retail);
+  const cut = offer.was > offer.final;
 
   function add(e) {
     addItem(product, 1, boxes);
@@ -111,10 +114,21 @@ export default function MenuCounter({ product, packs, facts, priority = false })
         </h2>
         <PackPicker product={product} packs={packs} boxes={boxes} onPick={setBoxes} />
 
-        <div className="mt-6 flex items-baseline gap-3">
-          <span key={pack.price} className="animate-[fadeIn_.3s_ease] text-[40px] font-black leading-none text-leaf-dark">{formatRupees(pack.price)}</span>
-          {pack.mrp > pack.price && <span className="text-[15px] font-semibold text-ink/55 line-through">{formatRupees(pack.mrp)}</span>}
-          <span className="text-sm font-semibold text-ink/60">{packLabel(pack.boxes, product.weight)} peda, saare tax ke saath</span>
+        <div className="mt-6">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            {cut && <s className="text-[22px] font-bold leading-none text-ink/45 decoration-2">{formatRupees(offer.was)}</s>}
+            <span key={offer.final} className="animate-[fadeIn_.3s_ease] text-[40px] font-black leading-none text-leaf-dark">{formatRupees(offer.final)}</span>
+            {offer.off > 0 && (
+              <span className="self-center rounded-full bg-leaf px-2.5 py-1 text-[12px] font-extrabold leading-none text-cream">{offer.pct}% OFF</span>
+            )}
+          </div>
+          {offer.off > 0 ? (
+            <p className="mt-2 text-sm font-semibold text-ink/70">
+              Aapko <strong className="text-leaf-dark">{formatRupees(offer.final)}</strong> mein milega ({packLabel(pack.boxes, product.weight)} peda) · har order par {onlineDiscountLabel(retail)}, saare tax ke saath
+            </p>
+          ) : (
+            <p className="mt-2 text-sm font-semibold text-ink/60">{packLabel(pack.boxes, product.weight)} peda, saare tax ke saath</p>
+          )}
         </div>
 
         {soldOut ? (
@@ -134,7 +148,7 @@ export default function MenuCounter({ product, packs, facts, priority = false })
               className="btn-3d flex items-center justify-between rounded-2xl bg-leaf-dark px-5 py-3.5 text-[15px] font-extrabold text-cream focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-haldi"
             >
               <span>Abhi order kariye</span>
-              <span className="text-haldi">{formatRupees(pack.price)}</span>
+              <span className="text-haldi">{formatRupees(offer.final)}</span>
             </button>
           </div>
         )}

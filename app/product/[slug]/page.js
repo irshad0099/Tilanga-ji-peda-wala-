@@ -15,7 +15,7 @@ import FaqFounder from "@/components/brand/FaqFounder";
 import ReviewsCarousel from "@/components/brand/ReviewsCarousel";
 import ProductReviews from "@/components/product/ProductReviews";
 import { getProductReviews } from "@/lib/db/reviews.server";
-import { JsonLd, productJsonLd, breadcrumbJsonLd, faqJsonLd } from "@/lib/seo";
+import { metaDescription, JsonLd, productJsonLd, breadcrumbJsonLd, faqJsonLd } from "@/lib/seo";
 import { faqs } from "@/lib/faqs";
 
 // Pre-render the default menu's slugs at build time; any DB-only product
@@ -31,7 +31,7 @@ export async function generateMetadata({ params }) {
   // The price leads the description so WhatsApp / Google previews show it.
   const price = `₹${product.price}${product.weight ? ` · ${product.weight}` : ""}`;
   const title = `${product.name} — ${price}`;
-  const description = `${price} · ${productDetails[product.slug]?.about || product.description}`;
+  const description = metaDescription(`${price} · ${productDetails[product.slug]?.meta || productDetails[product.slug]?.about || product.description}`);
   return {
     title,
     description,

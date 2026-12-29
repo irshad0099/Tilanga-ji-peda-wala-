@@ -137,7 +137,7 @@ export default function CartDrawer() {
               </div>
               <p className="mt-0.5 text-xs text-ink/50">Delivery checkout par jodi jaayegi.</p>
               {onlineDiscountLabel(settings.retail) && (
-                <p className="mt-2 rounded-md bg-leaf/10 px-3 py-1.5 text-xs font-semibold text-leaf">🎉 Online pay par {onlineDiscountLabel(settings.retail)}</p>
+                <p className="mt-2 rounded-md bg-leaf/10 px-3 py-1.5 text-xs font-semibold text-leaf">🎉 Har order par {onlineDiscountLabel(settings.retail)}</p>
               )}
               <div className="mt-3">
                 <KgLimitNote kg={kg} retail={settings.retail} onNavigate={closeCart} />

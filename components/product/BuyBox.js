@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCart } from "@/context/CartContext";
 import { formatRupees } from "@/lib/format";
 import { packLabel } from "@/lib/packs";
-import { cartKg, maxOrderKg } from "@/lib/pricing";
+import { cartKg, maxOrderKg, onlineDiscount, onlineDiscountLabel, packOffer } from "@/lib/pricing";
 import { useSettings } from "@/lib/useSettings";
 import { flyToCart } from "@/lib/flyToCart";
 import DeliveryTimeline from "@/components/product/DeliveryTimeline";
@@ -28,7 +28,10 @@ export default function BuyBox({ product, packs, badges }) {
   const packKg = cartKg([{ boxes: pack.boxes, qty: 1, weight: product.weight }]);
   const maxQty = maxOrderKg(retail) > 0 ? Math.max(1, Math.floor(maxOrderKg(retail) / packKg)) : 20;
   const qty = Math.min(pickedQty, maxQty);
-  const save = pack.mrp - pack.price;
+  const offer = packOffer(pack.price, pack.mrp, retail);
+  const save = offer.was - offer.final;
+  // The whole order's price after the every-order discount (capped per order).
+  const payNow = pack.price * qty - onlineDiscount(pack.price * qty, retail);
 
   // Show the sticky bar once the real buttons have scrolled out of view.
   useEffect(() => {
@@ -57,11 +60,11 @@ export default function BuyBox({ product, packs, badges }) {
     <div>
       {/* Price */}
       <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-3">
-        {pack.mrp > pack.price && (
-          <span className="text-[15px] font-semibold text-ink/65 line-through">{formatRupees(pack.mrp)}</span>
+        {save > 0 && (
+          <s className="text-[20px] font-bold leading-none text-ink/45 decoration-2">{formatRupees(offer.was)}</s>
         )}
-        <span key={pack.price} className="animate-[fadeIn_.35s_ease] font-display text-[34px] font-extrabold leading-none text-[#6E9A2A]">
-          {formatRupees(pack.price)}
+        <span key={offer.final} className="animate-[fadeIn_.35s_ease] font-display text-[34px] font-extrabold leading-none text-[#6E9A2A]">
+          {formatRupees(offer.final)}
         </span>
         {save > 0 && (
           <span className="wood-sign ml-1 rounded-[5px] px-3 py-1.5 text-[12px] font-extrabold uppercase tracking-wide text-[#fff3d6]">
@@ -69,7 +72,13 @@ export default function BuyBox({ product, packs, badges }) {
           </span>
         )}
       </div>
-      <p className="mt-2 text-sm font-bold text-ink">MRP (Incl. of all taxes)</p>
+      {offer.off > 0 ? (
+        <p className="mt-2 text-sm font-semibold text-ink/75">
+          Aapko <strong className="text-leaf-dark">{formatRupees(offer.final)}</strong> mein milega · har order par {onlineDiscountLabel(retail)}, saare tax ke saath
+        </p>
+      ) : (
+        <p className="mt-2 text-sm font-bold text-ink">MRP (Incl. of all taxes)</p>
+      )}
 
       {badges && <div className="mt-6">{badges}</div>}
 
@@ -135,7 +144,7 @@ export default function BuyBox({ product, packs, badges }) {
         onClick={handleBuy}
         className="buy-pulse shine mt-3 w-full [--pulse-base:0_4px_0_#1c2f10] rounded-lg bg-leaf-dark py-3.5 text-[15px] font-extrabold uppercase tracking-wider text-cream shadow-[0_4px_0_#1c2f10] transition hover:-translate-y-0.5 hover:bg-leaf active:translate-y-1 active:shadow-none"
       >
-        Abhi order karein · {formatRupees(pack.price * qty)}
+        Abhi order karein · {formatRupees(payNow)}
       </button>
       <p className="mt-3 text-center text-[13px] font-semibold text-ink">
         Since 1975 | Secure checkout | UPI, cards or netbanking
@@ -181,7 +190,7 @@ export default function BuyBox({ product, packs, badges }) {
           )}
         </button>
         <button onClick={handleBuy} className="buy-pulse flex-1 rounded-xl bg-haldi py-3 text-sm font-extrabold uppercase tracking-wide text-leaf-dark">
-          Order now · {formatRupees(pack.price * qty)}
+          Order now · {formatRupees(payNow)}
         </button>
       </div>
     </div>

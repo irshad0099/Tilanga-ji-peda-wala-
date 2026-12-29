@@ -702,7 +702,7 @@ function OrderSummary({ items, pending, subtotal, deliveryFee, discount, total, 
         )}
         {off > 0 && (
           <div className="flex justify-between font-semibold text-leaf">
-            <dt>Online payment discount</dt>
+            <dt>Discount ({onlineDiscountLabel(retail)})</dt>
             <dd>− {formatRupees(off)}</dd>
           </div>
         )}

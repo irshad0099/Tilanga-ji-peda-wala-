@@ -1,6 +1,8 @@
 import { getSettings } from "@/lib/db/settings.server";
 
-export const metadata = { title: "Privacy Policy", alternates: { canonical: "/privacy" } };
+export const metadata = {
+  title: "Privacy Policy",
+  description: "Tilangaji aapki kaun si jaankari leta hai, kis kaam mein lagata hai aur kaise surakshit rakhta hai.", alternates: { canonical: "/privacy" } };
 
 const UPDATED = "7 December 2026";
 
