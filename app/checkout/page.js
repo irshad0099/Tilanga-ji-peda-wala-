@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
@@ -16,6 +16,10 @@ import InvoicePreview from "@/components/InvoicePreview";
 import Confetti from "@/components/Confetti";
 import LoginForm from "@/components/account/LoginForm";
 import PushOptIn from "@/components/account/PushOptIn";
+import { EMPTY_ADDRESS, STATE, addressErrors, tidyAddress } from "@/lib/address";
+
+// The address boxes, top to bottom.
+const FIELD_ORDER = ["name", "phone", "pincode", "city", "house", "area", "landmark", "altPhone", "workName"];
 
 const RAZORPAY_SCRIPT = "https://checkout.razorpay.com/v1/checkout.js";
 
@@ -46,7 +50,10 @@ export default function CheckoutPage() {
   const { settings } = useSettings();
   const { retail, whatsapp, shop, payments } = settings;
 
-  const [form, setForm] = useState({ name: "", phone: "", address: "", pincode: "" });
+  const [form, setForm] = useState({ name: "", phone: "", pincode: "", ...EMPTY_ADDRESS });
+  // True while the city box holds what the pincode filled in (a new pincode
+  // may then replace it); false once the customer types their own.
+  const cityAuto = useRef(false);
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(""); // "" | "placing" | "opening" | "verifying" | "switching"
   const [formError, setFormError] = useState("");
@@ -67,12 +74,19 @@ export default function CheckoutPage() {
         setMeLoaded(true);
         if (!customer) return;
         setMe(customer);
-        setForm((f) => ({
-          name: f.name || customer.name || "",
-          phone: f.phone || customer.phone || "",
-          address: f.address || customer.address || "",
-          pincode: f.pincode || customer.pincode || "",
-        }));
+        // The last address, in parts; older accounts have only one line, which
+        // goes in the first box for the customer to split up.
+        const saved = customer.addr || (customer.address ? { house: customer.address.slice(0, 120) } : {});
+        setForm((f) => {
+          const touched = f.house || f.area || f.city;
+          return {
+            ...f,
+            name: f.name || customer.name || "",
+            phone: f.phone || customer.phone || "",
+            pincode: f.pincode || customer.pincode || "",
+            ...(touched ? {} : { ...EMPTY_ADDRESS, ...saved }),
+          };
+        });
       })
       .catch(() => live && setMeLoaded(true));
     return () => {
@@ -102,8 +116,18 @@ export default function CheckoutPage() {
         if (!live) return;
         if (d.valid === false) setPin({ code, status: "bad", text: "Ye pincode India Post mein nahi mila. Sahi pincode daaliye." });
         else if (d.valid && !d.deliverable) setPin({ code, status: "bad", text: `Ye pincode ${d.state} ka hai — abhi sirf Bihar mein delivery hai.` });
-        else if (d.valid) setPin({ code, status: "ok", text: [d.places?.[0], d.district, d.state].filter(Boolean).join(", ") });
-        else setPin({ code, status: "unknown" });
+        else if (d.valid) {
+          setPin({ code, status: "ok", text: [d.places?.[0], d.district, d.state].filter(Boolean).join(", "), district: d.district || "" });
+          // Fill the city from the pincode, unless the customer typed their own.
+          if (d.district) {
+            setForm((f) => {
+              if (f.city && !cityAuto.current) return f;
+              cityAuto.current = true;
+              return { ...f, city: d.district };
+            });
+            setErrors((e) => (e.city ? { ...e, city: undefined } : e));
+          }
+        } else setPin({ code, status: "unknown" });
       })
       .catch(() => live && setPin({ code, status: "unknown" }));
     return () => {
@@ -114,17 +138,20 @@ export default function CheckoutPage() {
 
   function setField(name, value) {
     setForm((f) => ({ ...f, [name]: value }));
+    if (name === "city") cityAuto.current = false;
     if (errors[name]) setErrors((e) => ({ ...e, [name]: undefined }));
   }
 
   function validate() {
+    const found = addressErrors(tidyAddress(form), form.phone);
+    if (!form.name.trim()) found.name = "Enter your name.";
+    if (!/^[6-9]\d{9}$/.test(form.phone)) found.phone = "Enter a valid 10-digit mobile number.";
+    if (!/^[1-9]\d{5}$/.test(form.pincode)) found.pincode = "Enter a valid 6-digit pincode.";
+    else if (!estimateDelivery(form.pincode)) found.pincode = "Sorry — we deliver within Bihar only for now.";
+    else if (pinNow?.status === "bad") found.pincode = pinNow.text;
+    // In the order the boxes appear, so the first one gets the focus.
     const next = {};
-    if (!form.name.trim()) next.name = "Enter your name.";
-    if (!/^[6-9]\d{9}$/.test(form.phone)) next.phone = "Enter a valid 10-digit mobile number.";
-    if (form.address.trim().length < 10) next.address = "Enter your full address — house, street, area, city.";
-    if (!/^[1-9]\d{5}$/.test(form.pincode)) next.pincode = "Enter a valid 6-digit pincode.";
-    else if (!estimateDelivery(form.pincode)) next.pincode = "Sorry — we deliver within Bihar only for now.";
-    else if (pinNow?.status === "bad") next.pincode = pinNow.text;
+    for (const k of FIELD_ORDER) if (found[k]) next[k] = found[k];
     setErrors(next);
     const firstBad = Object.keys(next)[0];
     if (firstBad) {
@@ -286,41 +313,125 @@ export default function CheckoutPage() {
                   />
                 </div>
               </Field>
-              <Field name="address" label="Address" error={errors.address} full>
-                <textarea
-                  rows={3}
-                  value={form.address}
-                  onChange={(e) => setField("address", e.target.value)}
-                  autoComplete="street-address"
-                  placeholder="House no., street, area, landmark, city"
-                  className={inputClass(errors.address)}
-                />
-              </Field>
-              <Field name="pincode" label="Pincode" error={errors.pincode}>
+              <Field
+                name="pincode"
+                label="Pincode"
+                error={errors.pincode}
+                below={
+                  !errors.pincode && (
+                    <span className="mt-1.5 block text-sm">
+                      {estimate && pinNow?.status === "bad" && <span className="font-semibold text-mustard">✕ {pinNow.text}</span>}
+                      {estimate && pinNow?.status === "checking" && <span className="text-ink/55">Pincode check ho raha hai…</span>}
+                      {estimate && pinNow?.status !== "bad" && pinNow?.status !== "checking" && (
+                        <span className="text-leaf">
+                          {pinNow?.status === "ok" && <span className="block text-xs font-semibold">✓ {pinNow.text}</span>}
+                          <span className="font-semibold">{estimate.days}</span>
+                          <span className="text-ink/60"> · {estimate.zone}</span>
+                        </span>
+                      )}
+                      {form.pincode.length === 6 && !estimate && <span className="font-semibold text-mustard">We deliver within Bihar only.</span>}
+                    </span>
+                  )
+                }
+              >
                 <input
                   value={form.pincode}
                   onChange={(e) => setField("pincode", e.target.value.replace(/\D/g, "").slice(0, 6))}
                   inputMode="numeric"
                   autoComplete="postal-code"
+                  placeholder="6 ank, jaise 802301"
                   className={inputClass(errors.pincode)}
                 />
               </Field>
-              <div className="flex items-end pb-3 text-sm">
-                {estimate && !errors.pincode && pinNow?.status === "bad" && (
-                  <p className="font-semibold text-mustard">✕ {pinNow.text}</p>
-                )}
-                {estimate && !errors.pincode && pinNow?.status === "checking" && <p className="text-ink/55">Pincode check ho raha hai…</p>}
-                {estimate && !errors.pincode && pinNow?.status !== "bad" && pinNow?.status !== "checking" && (
-                  <p className="text-leaf">
-                    {pinNow?.status === "ok" && <span className="block text-xs font-semibold">✓ {pinNow.text}</span>}
-                    <span className="font-semibold">{estimate.days}</span>
-                    <span className="text-ink/60"> · {estimate.zone}</span>
-                  </p>
-                )}
-                {form.pincode.length === 6 && !estimate && !errors.pincode && (
-                  <p className="font-semibold text-mustard">We deliver within Bihar only.</p>
-                )}
+              <Field name="city" label="Sheher / zila" error={errors.city} hint={pinNow?.district && form.city === pinNow.district ? "Pincode se bhara" : ""}>
+                <input
+                  value={form.city}
+                  onChange={(e) => setField("city", e.target.value)}
+                  autoComplete="address-level2"
+                  placeholder="Jaise Arrah, Bhojpur"
+                  className={inputClass(errors.city)}
+                />
+              </Field>
+              <Field name="house" label="Makaan no., building, gali" error={errors.house} full>
+                <input
+                  value={form.house}
+                  onChange={(e) => setField("house", e.target.value)}
+                  autoComplete="address-line1"
+                  placeholder="Jaise: Makaan 12, Shiv Gali"
+                  className={inputClass(errors.house)}
+                />
+              </Field>
+              <Field name="area" label="Mohalla, area, colony" error={errors.area} full>
+                <input
+                  value={form.area}
+                  onChange={(e) => setField("area", e.target.value)}
+                  autoComplete="address-line2"
+                  placeholder="Jaise: Nawada, thana ke bagal wali gali"
+                  className={inputClass(errors.area)}
+                />
+              </Field>
+              <Field name="landmark" label={<>Landmark <Optional /></>} error={errors.landmark}>
+                <input
+                  value={form.landmark}
+                  onChange={(e) => setField("landmark", e.target.value)}
+                  autoComplete="off"
+                  placeholder="Jaise: Shiv Mandir ke paas"
+                  className={inputClass(errors.landmark)}
+                />
+              </Field>
+              <Field name="state" label="State">
+                <input value={STATE} readOnly tabIndex={-1} aria-readonly="true" className={`${inputClass(false)} cursor-not-allowed text-ink/60`} />
+              </Field>
+              <Field name="altPhone" label={<>Doosra mobile number <Optional /></>} error={errors.altPhone} hint="Pehla na lage to">
+                <div className={`flex items-stretch overflow-hidden ${inputClass(errors.altPhone, true)}`}>
+                  <span className="flex items-center border-r border-leaf/20 bg-cream-dark/50 px-3 text-[15px] text-ink/60">+91</span>
+                  <input
+                    value={form.altPhone}
+                    onChange={(e) => setField("altPhone", e.target.value.replace(/\D/g, "").slice(0, 10))}
+                    inputMode="numeric"
+                    autoComplete="off"
+                    className="w-full bg-transparent px-3 py-3 text-[15px] outline-none"
+                  />
+                </div>
+              </Field>
+              <div className="sm:col-span-2">
+                <p className="text-sm font-medium text-ink/80">Pata kahan ka hai?</p>
+                <div role="radiogroup" aria-label="Address type" className="mt-2 flex flex-wrap gap-2">
+                  {[
+                    ["home", "Ghar", "Kisi bhi samay delivery"],
+                    ["work", "Office / dukaan", "Kaam ke samay delivery"],
+                  ].map(([value, title, note]) => (
+                    <label
+                      key={value}
+                      className={`flex cursor-pointer items-center gap-2 rounded-full border-2 px-4 py-2 text-sm transition ${
+                        form.addressType === value ? "border-leaf bg-leaf/5 font-semibold text-leaf" : "border-leaf/20 text-ink/70 hover:border-leaf/50"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="addressType"
+                        value={value}
+                        checked={form.addressType === value}
+                        onChange={() => setField("addressType", value)}
+                        className="sr-only"
+                      />
+                      {title}
+                      <span className="hidden text-xs font-normal text-ink/50 sm:inline">· {note}</span>
+                    </label>
+                  ))}
+                </div>
               </div>
+              {form.addressType === "work" && (
+                <Field name="workName" label={<>Office / dukaan ka naam <Optional /></>} error={errors.workName} full>
+                  <input
+                    value={form.workName}
+                    onChange={(e) => setField("workName", e.target.value)}
+                    autoComplete="organization"
+                    placeholder="Jaise: Sharma Medical Hall"
+                    className={inputClass(errors.workName)}
+                  />
+                </Field>
+              )}
               {me && (
                 <p className="rounded-md border border-leaf/20 bg-cream-dark/40 px-4 py-3 text-sm text-ink/75 sm:col-span-2">
                   ✓ Logged in as <span className="font-semibold text-leaf">{me.name}</span> (+91 {me.phone}). Ye order aapke account mein judega.{" "}
@@ -458,7 +569,11 @@ function inputClass(error, wrapper = false) {
   return wrapper ? base : `${base} px-4 py-3 text-[15px] outline-none focus:border-leaf disabled:opacity-60`;
 }
 
-function Field({ name, label, error, hint, full, children }) {
+function Optional() {
+  return <span className="font-normal text-ink/45">(optional)</span>;
+}
+
+function Field({ name, label, error, hint, full, below, children }) {
   return (
     <label data-field={name} className={`block ${full ? "sm:col-span-2" : ""}`}>
       <span className="flex items-baseline justify-between text-sm font-medium text-ink/80">
@@ -467,6 +582,7 @@ function Field({ name, label, error, hint, full, children }) {
       </span>
       <div className="mt-1.5">{children}</div>
       {error && <span className="mt-1.5 block text-sm text-mustard">{error}</span>}
+      {below}
     </label>
   );
 }

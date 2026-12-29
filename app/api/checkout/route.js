@@ -57,7 +57,18 @@ export async function POST(req) {
     throw err;
   }
 
-  await saveCustomerAddress(account._id, { address: customer.address, pincode: customer.pincode }).catch(() => {});
+  const addr = customer.house
+    ? {
+        house: customer.house,
+        area: customer.area,
+        landmark: customer.landmark || "",
+        city: customer.city,
+        altPhone: customer.altPhone || "",
+        addressType: customer.addressType,
+        workName: customer.workName || "",
+      }
+    : null;
+  await saveCustomerAddress(account._id, { address: customer.address, pincode: customer.pincode, addr }).catch(() => {});
 
   const order = await createOrder({
     type: "retail",

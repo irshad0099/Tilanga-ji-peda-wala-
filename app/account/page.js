@@ -1,3 +1,4 @@
+import { addressLine } from "@/lib/address";
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -144,7 +145,7 @@ export default async function AccountPage() {
           <p className="mt-2 text-sm text-ink/65">
             +91 {customer.phone}
             {customer.email ? ` · ${customer.email}` : ""}
-            {customer.address ? ` · ${customer.address}, ${customer.pincode}` : ""}
+            {customer.address ? ` · ${addressLine({ address: customer.address, city: customer.addr?.city })}, ${customer.pincode}` : ""}
           </p>
         </div>
         <LogoutButton className="rounded-lg border-2 border-leaf/30 px-4 py-2 text-sm font-semibold text-leaf hover:border-leaf" />

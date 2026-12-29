@@ -1,5 +1,6 @@
 "use client";
 
+import { addressLine } from "@/lib/address";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { findOrder, orderStages, paymentStatusLabels } from "@/lib/orders";
@@ -165,7 +166,7 @@ export default function TrackOrderPage() {
           )}
 
           <p className="mt-4 text-sm text-ink/60">
-            Delivering to {order.customer?.address} — {order.customer?.pincode}
+            Delivering to {addressLine(order.customer)} — {order.customer?.pincode}
           </p>
 
           <Link

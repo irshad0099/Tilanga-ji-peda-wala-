@@ -1,5 +1,6 @@
 "use client";
 
+import { addressLine } from "@/lib/address";
 import { useEffect, useState } from "react";
 import LogoBadge from "@/components/LogoBadge";
 import { useSettings } from "@/lib/useSettings";
@@ -83,7 +84,7 @@ export default function InvoicePreview({ order }) {
           <p className="text-sm text-ink/70">{inv.customer?.phone}</p>
           {inv.customer?.email && <p className="text-sm text-ink/70">{inv.customer.email}</p>}
           <p className="text-sm text-ink/70">
-            {[inv.customer?.address, inv.customer?.city].filter(Boolean).join(", ")}
+            {addressLine(inv.customer)}
             {inv.customer?.pincode ? ` — ${inv.customer.pincode}` : ""}
           </p>
 
