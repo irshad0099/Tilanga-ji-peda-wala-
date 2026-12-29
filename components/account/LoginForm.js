@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import PasswordInput from "@/components/account/PasswordInput";
 
 const inputCls = (bad) =>
   `w-full rounded-lg border bg-cream px-4 py-3 text-[15px] outline-none focus:border-leaf ${bad ? "border-mustard" : "border-leaf/30"}`;
@@ -19,7 +20,7 @@ function Field({ label, error, optional, children }) {
   );
 }
 
-const EMPTY = { name: "", phone: "", email: "", address: "", pincode: "", password: "", confirm: "" };
+const EMPTY = { name: "", phone: "", email: "", password: "", confirm: "" };
 
 // Log in (mobile + password) or Sign up (full details). Used on /login and,
 // embedded, as the first step of checkout for anyone not signed in.
@@ -42,8 +43,6 @@ export default function LoginForm({ next, initialMode = "login", whatsappNumber,
     if (signup && !f.name.trim()) e.name = "Apna poora naam daaliye.";
     if (!/^[6-9]\d{9}$/.test(f.phone)) e.phone = "10 ank ka sahi mobile number daaliye.";
     if (signup && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) e.email = "Sahi email daaliye — password bhoolne par isi par link aayega.";
-    if (signup && f.address.trim().length < 10) e.address = "Poora pata daaliye — makaan, gali, mohalla, shahar.";
-    if (signup && !/^[1-9]\d{5}$/.test(f.pincode)) e.pincode = "6 ank ka sahi pincode daaliye.";
     if (f.password.length < 6) e.password = "Password kam se kam 6 akshar ka rakhiye.";
     if (signup && f.confirm !== f.password) e.confirm = "Dono password ek jaise nahi hain.";
     setErrors(e);
@@ -99,7 +98,7 @@ export default function LoginForm({ next, initialMode = "login", whatsappNumber,
         </h1>
         <p className="mt-2 text-center text-sm text-ink/65">
           {signup
-            ? "Ek baar details bhariye — har order mein pata apne aap aa jaayega, aur saare orders ek jagah dikhenge."
+            ? "Bas naam, mobile aur email. Pata pehle order par bhariye, agli baar apne aap aa jaayega."
             : "Mobile number aur password daaliye."}
         </p>
 
@@ -126,30 +125,10 @@ export default function LoginForm({ next, initialMode = "login", whatsappNumber,
               <Field label="Email (password bhoolne par kaam aayega)" error={errors.email}>
                 <input type="email" value={f.email} onChange={(e) => set("email", e.target.value.trim())} autoComplete="email" className={inputCls(errors.email)} />
               </Field>
-              <Field label="Delivery ka pata" error={errors.address}>
-                <textarea
-                  rows={3}
-                  value={f.address}
-                  onChange={(e) => set("address", e.target.value)}
-                  autoComplete="street-address"
-                  placeholder="Makaan no., gali, mohalla, landmark, shahar"
-                  className={inputCls(errors.address)}
-                />
-              </Field>
-              <Field label="Pincode" error={errors.pincode}>
-                <input
-                  value={f.pincode}
-                  onChange={(e) => set("pincode", e.target.value.replace(/\D/g, "").slice(0, 6))}
-                  inputMode="numeric"
-                  autoComplete="postal-code"
-                  className={inputCls(errors.pincode)}
-                />
-              </Field>
             </>
           )}
           <Field label={signup ? "Password banaiye" : "Password"} error={errors.password}>
-            <input
-              type="password"
+            <PasswordInput
               value={f.password}
               onChange={(e) => set("password", e.target.value)}
               autoComplete={signup ? "new-password" : "current-password"}
@@ -159,7 +138,7 @@ export default function LoginForm({ next, initialMode = "login", whatsappNumber,
           </Field>
           {signup && (
             <Field label="Password dobara" error={errors.confirm}>
-              <input type="password" value={f.confirm} onChange={(e) => set("confirm", e.target.value)} autoComplete="new-password" className={inputCls(errors.confirm)} />
+              <PasswordInput value={f.confirm} onChange={(e) => set("confirm", e.target.value)} autoComplete="new-password" className={inputCls(errors.confirm)} />
             </Field>
           )}
           {formError && <p className="rounded-md border border-mustard/40 bg-mustard/5 px-4 py-3 text-sm text-mustard">{formError}</p>}

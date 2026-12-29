@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import PasswordInput from "@/components/account/PasswordInput";
 
 // Step 2: the link from the email lands here with ?token=…
 export default function ResetForm() {
@@ -45,8 +46,8 @@ export default function ResetForm() {
           </p>
         ) : (
           <form onSubmit={submit} noValidate className="mt-6 space-y-4">
-            <input type="password" value={f.password} onChange={(e) => (setF({ ...f, password: e.target.value }), setError(""))} autoComplete="new-password" placeholder="Naya password (kam se kam 6 akshar)" className={cls} />
-            <input type="password" value={f.confirm} onChange={(e) => (setF({ ...f, confirm: e.target.value }), setError(""))} autoComplete="new-password" placeholder="Password dobara" className={cls} />
+            <PasswordInput value={f.password} onChange={(e) => (setF({ ...f, password: e.target.value }), setError(""))} autoComplete="new-password" placeholder="Naya password (kam se kam 6 akshar)" className={cls} />
+            <PasswordInput value={f.confirm} onChange={(e) => (setF({ ...f, confirm: e.target.value }), setError(""))} autoComplete="new-password" placeholder="Password dobara" className={cls} />
             {error && (
               <p className="text-sm font-semibold text-mustard">
                 {error}{" "}
