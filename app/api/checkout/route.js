@@ -5,6 +5,7 @@ import { CheckoutError, checkPincode, priceCart, validateCustomer } from "@/lib/
 import { createRazorpayOrder, isRazorpayConfigured, razorpayKeyId } from "@/lib/razorpay.server";
 import { saveCustomerAddress } from "@/lib/db/customers.server";
 import { getCurrentCustomer } from "@/lib/session.server";
+import { tidyGift } from "@/lib/gift";
 
 // Place an order. Body: { items: [{ slug, qty }], customer, payment: "online" }.
 // Only signed-in customers can order (checkout shows Login / Sign up first);
@@ -70,10 +71,12 @@ export async function POST(req) {
     : null;
   await saveCustomerAddress(account._id, { address: customer.address, pincode: customer.pincode, addr }).catch(() => {});
 
+  const gift = tidyGift(body?.gift);
   const order = await createOrder({
     type: "retail",
     ...priced,
     customer,
+    ...(gift ? { gift } : {}),
     customerId: account._id,
     payment,
     paymentStatus: "awaiting_payment",

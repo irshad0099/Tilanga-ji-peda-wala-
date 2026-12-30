@@ -1,5 +1,6 @@
 import { getSettings } from "@/lib/db/settings.server";
 import ShippingRefundSections from "@/components/policy/ShippingRefund";
+import { grievance } from "@/lib/config";
 
 export const metadata = {
   title: "Terms & Conditions",
@@ -106,6 +107,20 @@ export default async function TermsPage() {
             For any question or complaint, call or WhatsApp us at <strong>{phone}</strong> ({shop.hours.replace(/^Open /, "")}),
             or write to us at {shop.legalName}, {shop.address}. We aim to reply within 48 hours.
           </p>
+          {grievance.name && (
+            <p>
+              <strong>Grievance Officer:</strong> {grievance.name}
+              {grievance.email && (
+                <>
+                  {" "}·{" "}
+                  <a href={`mailto:${grievance.email}`} className="font-semibold text-leaf underline underline-offset-2">
+                    {grievance.email}
+                  </a>
+                </>
+              )}
+              {" "}· {phone}. We acknowledge every complaint within 48 hours and resolve it within one month.
+            </p>
+          )}
         </Section>
       </div>
     </div>

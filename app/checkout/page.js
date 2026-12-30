@@ -17,6 +17,7 @@ import Confetti from "@/components/Confetti";
 import LoginForm from "@/components/account/LoginForm";
 import PushOptIn from "@/components/account/PushOptIn";
 import { EMPTY_ADDRESS, STATE, addressErrors, tidyAddress } from "@/lib/address";
+import { GIFT_MESSAGE_MAX, tidyGift } from "@/lib/gift";
 
 // The address boxes, top to bottom.
 const FIELD_ORDER = ["name", "phone", "pincode", "city", "house", "area", "landmark", "altPhone", "workName"];
@@ -55,6 +56,8 @@ export default function CheckoutPage() {
   // may then replace it); false once the customer types their own.
   const cityAuto = useRef(false);
   const [errors, setErrors] = useState({});
+  // Gift order: packed without the bill or any price, message on a card.
+  const [gift, setGift] = useState({ on: false, message: "" });
   const [busy, setBusy] = useState(""); // "" | "placing" | "opening" | "verifying" | "switching"
   const [formError, setFormError] = useState("");
   // An online order that exists on the server but isn't paid yet.
@@ -228,6 +231,7 @@ export default function CheckoutPage() {
     const { ok, data } = await postJson("/api/checkout", {
       items: items.map((i) => ({ slug: i.slug, boxes: i.boxes || 1, qty: i.qty })),
       customer: form,
+      gift: tidyGift(gift) ? { on: true, message: gift.message } : null,
       payment: method,
     });
     if (!ok) {
@@ -432,6 +436,38 @@ export default function CheckoutPage() {
                   />
                 </Field>
               )}
+              <div className={`rounded-xl border-2 p-4 transition-colors sm:col-span-2 ${gift.on ? "border-haldi bg-butter/50" : "border-dashed border-leaf/25"}`}>
+                <label className="flex cursor-pointer items-start gap-3">
+                  <input
+                    type="checkbox"
+                    checked={gift.on}
+                    onChange={(e) => setGift((g) => ({ ...g, on: e.target.checked }))}
+                    className="mt-0.5 h-5 w-5 shrink-0 accent-leaf"
+                  />
+                  <span>
+                    <span className="block text-[15px] font-bold text-leaf-dark">🎁 Ye gift hai</span>
+                    <span className="block text-xs text-ink/60">Parcel mein bill ya price nahi daalenge. Aapka sandesh card par likh kar bhejenge.</span>
+                  </span>
+                </label>
+                {gift.on && (
+                  <div className="mt-3">
+                    <label htmlFor="giftMessage" className="text-sm font-semibold text-ink/80">
+                      Card par sandesh <Optional />
+                    </label>
+                    <textarea
+                      id="giftMessage"
+                      value={gift.message}
+                      onChange={(e) => setGift((g) => ({ ...g, message: e.target.value.slice(0, GIFT_MESSAGE_MAX) }))}
+                      rows={3}
+                      placeholder="Jaise: Happy Diwali Mummy-Papa! Pyaar se, Rahul"
+                      className="mt-1.5 w-full resize-none rounded-md border border-leaf/25 bg-white/70 px-3 py-2.5 text-[15px] outline-none focus:border-leaf focus:ring-2 focus:ring-leaf/20"
+                    />
+                    <p className="text-right text-xs text-ink/45">
+                      {gift.message.length}/{GIFT_MESSAGE_MAX}
+                    </p>
+                  </div>
+                )}
+              </div>
               {me && (
                 <p className="rounded-md border border-leaf/20 bg-cream-dark/40 px-4 py-3 text-sm text-ink/75 sm:col-span-2">
                   ✓ Logged in as <span className="font-semibold text-leaf">{me.name}</span> (+91 {me.phone}). Ye order aapke account mein judega.{" "}

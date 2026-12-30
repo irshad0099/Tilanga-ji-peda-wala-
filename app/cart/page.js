@@ -6,16 +6,24 @@ import { useCart } from "@/context/CartContext";
 import { formatRupees } from "@/lib/format";
 import { useSettings } from "@/lib/useSettings";
 import PaymentLogos from "@/components/PaymentLogos";
-import { cartKg, isOverKgLimit, orderTotals } from "@/lib/pricing";
+import { cartKg, isOverKgLimit, onlineDiscountLabel, orderTotals } from "@/lib/pricing";
 import KgLimitNote from "@/components/KgLimitNote";
 import EmptyCart from "@/components/cart/EmptyCart";
+import FreeDeliveryBar from "@/components/cart/FreeDeliveryBar";
+import Reorder from "@/components/cart/Reorder";
 
 export default function CartPage() {
   const { items, updateQty, removeItem, subtotal, hydrated } = useCart();
   const { retail } = useSettings().settings;
 
   if (hydrated && items.length === 0) {
-    return <EmptyCart retail={retail} />;
+    // Reorder stays first in both layouts so its note survives the switch.
+    return (
+      <>
+        <Reorder />
+        <EmptyCart retail={retail} />
+      </>
+    );
   }
 
   const kg = cartKg(items);
@@ -23,6 +31,8 @@ export default function CartPage() {
   const { deliveryFee, total, discount } = orderTotals(subtotal, retail, "online");
 
   return (
+    <>
+    <Reorder />
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
       <h1 className="font-display text-3xl text-leaf">Your Cart</h1>
 
@@ -54,6 +64,7 @@ export default function CartPage() {
       </div>
 
       <div className="mt-10 ml-auto max-w-sm rounded-xl border border-gold/30 bg-cream-dark/30 p-6">
+        <FreeDeliveryBar subtotal={subtotal} retail={retail} className="mb-4" />
         <div className="flex justify-between text-[15px]">
           <span className="text-ink/70">Subtotal</span>
           <span>{formatRupees(subtotal)}</span>
@@ -62,12 +73,9 @@ export default function CartPage() {
           <span className="text-ink/70">Shipping</span>
           <span>{deliveryFee === 0 ? "Free" : formatRupees(deliveryFee)}</span>
         </div>
-        {deliveryFee > 0 && (
-          <p className="mt-1 text-xs text-ink/50">Free shipping above {formatRupees(retail.freeShippingAbove)}</p>
-        )}
         {discount > 0 && (
           <div className="mt-2 flex justify-between text-[15px] text-leaf">
-            <span>Online payment chhoot</span>
+            <span>Discount ({onlineDiscountLabel(retail)})</span>
             <span>−{formatRupees(discount)}</span>
           </div>
         )}
@@ -93,5 +101,6 @@ export default function CartPage() {
         </div>
       </div>
     </div>
+    </>
   );
 }

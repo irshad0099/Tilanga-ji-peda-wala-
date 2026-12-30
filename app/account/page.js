@@ -9,6 +9,7 @@ import { getMenuProducts } from "@/lib/db/products.server";
 import { orderStages, paymentStatusLabels } from "@/lib/orders";
 import { expectedDelivery } from "@/lib/eta";
 import { formatRupees } from "@/lib/format";
+import { reorderHref } from "@/lib/reorder";
 import ProductCard from "@/components/ProductCard";
 import LogoutButton from "@/components/account/LogoutButton";
 import EmailForm from "@/components/account/EmailForm";
@@ -41,7 +42,10 @@ function OrderCard({ order, reviewed }) {
     <li className="overflow-hidden rounded-2xl border border-gold/40 bg-cream shadow-[0_10px_30px_-18px_rgba(58,42,28,0.35)]">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-gold/50 bg-cream-dark/40 px-5 py-3">
         <div>
-          <p className="font-display text-lg text-leaf">{order.id}</p>
+          <p className="font-display text-lg text-leaf">
+            {order.id}
+            {order.gift && <span className="ml-2 rounded-full bg-haldi/40 px-2 py-0.5 align-middle font-sans text-[11px] font-bold text-leaf-dark">🎁 Gift</span>}
+          </p>
           <p className="text-xs text-ink/55">{when(order.createdAt)}</p>
         </div>
         <span className={`rounded-full px-3 py-1 text-xs font-bold ${STATUS_STYLE[order.status] || "bg-ink/10 text-ink"} ${failed ? "!bg-mustard/15 !text-mustard" : ""}`}>
@@ -100,6 +104,15 @@ function OrderCard({ order, reviewed }) {
         <div className="flex flex-wrap gap-2 pt-1">
           <Link href={`/track-order?id=${order.id}`} className="rounded-lg bg-leaf px-4 py-2 text-sm font-semibold text-cream hover:bg-leaf-dark">
             Track
+          </Link>
+          <Link
+            href={reorderHref(order.items)}
+            className="inline-flex items-center gap-1.5 rounded-lg border-2 border-leaf-dark bg-cream px-4 py-1.5 text-sm font-bold text-leaf-dark hover:bg-leaf-dark hover:text-cream"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5" />
+            </svg>
+            Phir se order
           </Link>
           {order.status !== "Cancelled" && order.shipping?.trackingUrl && (
             <a href={order.shipping.trackingUrl} target="_blank" rel="noreferrer" className="rounded-lg border-2 border-leaf px-4 py-1.5 text-sm font-semibold text-leaf hover:bg-leaf hover:text-cream">

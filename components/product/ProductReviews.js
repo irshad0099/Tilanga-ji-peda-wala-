@@ -3,8 +3,7 @@ import ReviewPhotoStrip from "@/components/product/ReviewPhotoStrip";
 import { RATING_WORDS } from "@/lib/reviewPhotos";
 
 // Reviews from customers who bought on the website (verified, approved in
-// admin). A team member's review carries a "Tilangaji team" badge and is not
-// part of the rating.
+// admin). Team reviews never reach this list (lib/db/reviews.server.js).
 
 // Reviews are written from "Mere orders" (only delivered orders), so the
 // button sends people there; logged-out visitors land on login first.
@@ -93,11 +92,7 @@ export default function ProductReviews({ data }) {
             <p className="mt-3 flex flex-wrap items-center gap-x-2 text-xs font-semibold text-ink/55">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-leaf text-[11px] font-black text-cream">{r.name.charAt(0)}</span>
               <span className="text-ink/80">{r.name}</span>
-              {r.team ? (
-                <span className="rounded-full bg-haldi/40 px-2 py-0.5 font-bold text-leaf-dark">Tilangaji team</span>
-              ) : (
-                <span className="text-leaf">✓ Verified Purchase</span>
-              )}
+              <span className="text-leaf">✓ Verified Purchase</span>
               <span>· {when(r.createdAt)}</span>
             </p>
           </li>

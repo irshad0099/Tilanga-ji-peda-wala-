@@ -86,7 +86,7 @@ export default function CartDrawer() {
               <p className="text-[13px] font-bold text-ink/80">
                 {left > 0 ? (
                   <>
-                    <span className="text-leaf-dark">{formatRupees(left)}</span> aur — phir delivery free! 🚚
+                    Bas <span className="text-leaf-dark">{formatRupees(left)}</span> aur daaliye, delivery free ho jaayegi ({formatRupees(settings.retail.flatShippingFee)} bachenge) 🚚
                   </>
                 ) : (
                   <span className="text-leaf-dark">🎉 Free delivery mil gayi!</span>
